@@ -1,6 +1,8 @@
 'use strict';
 
 const fs = require('fs');
+const { LOG_CAP_PREFIX } = require('./pipeline-run-logs');
+const PREVIOUS_LOG_LIMIT = 60000; // UTF-16 code units of the preceding step log handed to an AI step
 
 /** flatten an MCP tools/call result into log text + error flag */
 function mcpResultToLog(result) {
@@ -22,9 +24,16 @@ async function executeAiStep(step, stepIndex, run, ctx, { appendLog, readStepInp
 
   let input = '';
   if (step.inputFrom === 'previousLog' && stepIndex > 0) {
-    input = await readStepInput(run.record.runId, stepIndex - 1);
+    input = await readStepInput(run.record.runId, stepIndex - 1, { signal: run.abort?.signal });
     if (run.cancelled) return -1;
-    if (input.length > 60000) input = input.slice(-60000); // keep prompt bounded for local models
+    // keep prompt bounded for local models, and say so: a silently shortened log reads as the whole log
+    const kept = require('./text-tail').keepTail(input, PREVIOUS_LOG_LIMIT);
+    if (kept.omitted && String(step.promptTemplate).includes('{{input}}')) {
+      const capped = input.startsWith(LOG_CAP_PREFIX) ? ' 로그 파일 자체도 커서 그보다 앞부분은 읽지 않았습니다.' : '';
+      const notice = `[hub] 이전 단계 로그 ${kept.total}자 중 앞 ${kept.omitted}자를 생략하고 마지막 ${kept.text.length}자만 전달합니다.${capped}`;
+      appendLog(run.record.runId, stepIndex, notice + '\r\n', 'stderr');
+      input = notice + '\n' + kept.text;
+    }
   } else if (step.inputFrom === 'file' && step.inputPath) {
     const p = substituteVars(step.inputPath, ctx);
     // 입력 파일이 없으면 실패다 — 빈 입력으로 모델을 부르면 근거 없는 답이 "성공"으로 남는다.
@@ -152,4 +161,4 @@ async function executeMcpStep(step, stepIndex, run, ctx, { appendLog, substitute
   return isError ? 1 : 0;
 }
 
-module.exports = { executeAiStep, executeMcpStep, executeSourceIndexStep, executeFinetuneStep, mcpResultToLog };
+module.exports = { PREVIOUS_LOG_LIMIT, executeAiStep, executeMcpStep, executeSourceIndexStep, executeFinetuneStep, mcpResultToLog };

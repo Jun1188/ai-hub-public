@@ -72,7 +72,21 @@ async function executeSteps(pipeline, run, io) {
     }
     stream.end();
   }
-  if (closing.length) await Promise.all(closing);
+  if (closing.length) {
+    // Bounded like the wait for a preceding log: a file that stops making progress must not keep the run active forever.
+    const { stallWatch, INPUT_WAIT_MS } = require('./pipeline-run-logs');
+    const waitMs = io.logCloseWaitMs ?? INPUT_WAIT_MS;
+    const mine = [...fileStreams].filter(([key]) => key.startsWith(record.runId + ':')).map(([, stream]) => stream);
+    const watch = stallWatch(() => mine.reduce((sum, stream) => sum + (Number(stream.writableLength) || 0), 0), waitMs);
+    if (await Promise.race([Promise.all(closing), watch.promise]) === 'late') {
+      for (const stream of mine) {
+        // The run is over: a write that answers after this must not re-register the run as a failed log.
+        try { stream.removeAllListeners?.('error'); stream.on?.('error', () => {}); stream.destroy?.(); } catch { /* best-effort */ }
+      }
+      (record.warnings = record.warnings || []).push(`step log files made no progress closing for ${waitMs / 1000}s; the stored log may be incomplete`);
+    }
+    watch.cancel();
+  }
   for (const key of fileStreams.keys()) {
     if (key.startsWith(record.runId + ':')) fileStreams.delete(key);
   }

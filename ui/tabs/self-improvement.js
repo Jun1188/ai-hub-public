@@ -133,7 +133,8 @@
       try { const r = await call(window.hub.siDecide, d.dataset.siId, d.dataset.siDecide, note); toast(r.workOrder ? '승인 — 작업 지시서를 남겼습니다' : '처리했습니다'); refreshSelfImprove(); } catch (err) { toast(err.message, true); }
     }
   });
-  $('si-install')?.addEventListener('click', busy('si-install', async () => { const r = await call(window.hub.siInstallLoops); state('si-loop-state', `${r.length}개 루프 저장 — 파이프라인 탭에서 실행`); refreshSelfImprove(); }));
+  $('si-install')?.addEventListener('click', busy('si-install', async () => { const r = await call(window.hub.siInstallLoops), kept = r.filter((l) => l.kept);
+    state('si-loop-state', kept.length ? `${r.length - kept.length}개 루프 저장 · ${kept.map((l) => l.name).join(', ')}: ${kept[0].message}` : `${r.length}개 루프 저장 — 파이프라인 탭에서 실행`); refreshSelfImprove(); }));
   $('si-propose')?.addEventListener('click', busy('si-propose', async () => { state('si-loop-state', '제안 수집 중…'); await call(window.hub.siPropose); }));
   $('si-probe')?.addEventListener('click', busy('si-probe', async () => { state('si-bus', '탐침 중…'); await call(window.hub.siHarnessProbe); }));
   $('si-gc-dry')?.addEventListener('click', busy('si-gc-dry', () => call(window.hub.siCacheGc, true)));

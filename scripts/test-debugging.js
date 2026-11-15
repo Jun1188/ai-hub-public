@@ -180,11 +180,57 @@ check('capture: marker passes — deepest known marker, else the nearest; shared
   const [oldP, newP] = ['old.exe', 'new.exe'].map((n) => reuse.processes.find((p) => p.name === n)), early = reuse.processes.find((p) => p.pid === 700);
   check('hardfault: a reused pid is two process instances, not one total', reuse.processes.length === 3 && oldP.faults === 1 && oldP.identity === 'running-before-trace' && oldP.dominant === 'pagefile'
     && newP.faults === 2 && newP.identity === 'started-in-trace' && newP.startUs === 50 && oldP.pidReused && newP.pidReused && !early.pidReused && early.identity === 'pid-only', JSON.stringify(reuse.processes));
+  // Reading a file is async; the checks run with the other async ones at the end (var: visible outside this block).
+  var hardfaultFileChecks = async () => {
+    const fs = require('fs'), os = require('os'), path = require('path');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-hf-')), file = path.join(dir, 'hf-sample.txt');
+    fs.writeFileSync(file, dump);
+    const fromFile = await hf.analyzeFile(file);
+    check('hardfault file: streamed result equals the text result, with file name, span and an explicit unmatched clock', JSON.stringify(fromFile.processes) === JSON.stringify(r.processes)
+      && fromFile.file === 'hf-sample.txt' && fromFile.bytes === fs.statSync(file).size && fromFile.span.firstUs === 200000 && fromFile.span.lastUs === 240000 && fromFile.clockMatched === false && fromFile.droppedFaults === 0);
+    const capped = await hf.analyzeFile(file, { maxFaults: 2 });
+    check('hardfault file: over the row limit the rest is counted as dropped, not silently lost', capped.total.faults === 2 && capped.droppedFaults === 3);
+    const refuse = async (p, o) => hf.analyzeFile(p, o).then(() => 'accepted', (e) => e.message);
+    fs.writeFileSync(path.join(dir, 'hf.etl'), 'x'); fs.mkdirSync(path.join(dir, 'folder.txt'));
+    check('hardfault file: only an absolute regular .txt within the size limit is read', /\.txt/.test(await refuse(path.join(dir, 'hf.etl'))) && /\.txt/.test(await refuse('hf-sample.txt'))
+      && /일반 파일/.test(await refuse(path.join(dir, 'folder.txt'))) && /너무 큽니다/.test(await refuse(file, { maxBytes: 10 })));
+    // Limits hold for what is read, not for the size seen before opening.
+    const growing = path.join(dir, 'growing.txt'); fs.writeFileSync(growing, 'HardFault, TimeStamp, FileName\n');
+    const realOpen = fs.promises.open;
+    fs.promises.open = async (...a) => { const h = await realOpen(...a); fs.appendFileSync(growing, 'HardFault, 5, C:\\x.dll\n'.repeat(250)); return h; };
+    const grown = await refuse(growing, { maxBytes: 256 }); fs.promises.open = realOpen;
+    check('hardfault file: a file that grows after it is opened is refused at the byte limit, not read whole', /너무 큽니다/.test(grown), grown);
+    const exact = path.join(dir, 'exact.txt'); fs.writeFileSync(exact, 'HardFault, TimeStamp, FileName\nHardFault, 5, C:\\x.dll\n');
+    const atLimit = await hf.analyzeFile(exact, { maxBytes: fs.statSync(exact).size });
+    check('hardfault file: exactly at the byte limit is read, and bytes is what was read', atLimit.total.faults === 1 && atLimit.bytes === fs.statSync(exact).size);
+    const long = path.join(dir, 'long.txt');
+    fs.writeFileSync(long, ['HardFault, TimeStamp, Process Name ( PID), IOSize, ElapsedTime, FileName', 'HardFault, 1, a.exe (1), 0x1000, 10, C:\\a.dll',
+      'HardFault, 2, a.exe (1), 0x1000, 10, C:\\' + 'x'.repeat(5000), 'junk' + 'y'.repeat(9000), 'HardFault, 3, a.exe (1), 0x1000, 10, C:\\b.dll', 'z'.repeat(3000)].join('\r\n'));
+    const cut = await hf.analyzeFile(long, { maxLineChars: 200 });
+    check('hardfault file: an over-long line is skipped and counted, the lines around it still parse', cut.total.faults === 2 && cut.skippedLongLines === 3 && cut.processes[0].topFiles.length === 2, JSON.stringify([cut.total.faults, cut.skippedLongLines]));
+    const lined = await hf.analyzeFile(long, { maxLines: 2 });
+    check('hardfault file: stops at the line limit and says so', lined.total.faults === 1 && lined.stoppedAtLineLimit === true && lined.lines === 2);
+    const many = path.join(dir, 'starts.txt');
+    fs.writeFileSync(many, ['P-Start, TimeStamp, Process Name ( PID)', 'HardFault, TimeStamp, Process Name ( PID), IOSize, ElapsedTime, FileName',
+      ...Array.from({ length: 50 }, (_, i) => `P-Start, ${i}, p${i}.exe (${1000 + i})`), 'HardFault, 99, p40.exe (1040), 0x1000, 10, C:\\a.dll', 'HardFault, 100, p1.exe (1001), 0x1000, 10, C:\\a.dll'].join('\n'));
+    const startCap = await hf.analyzeFile(many, { maxStarts: 5 });
+    check('hardfault file: process-start rows are bounded; a process past the limit is pid-only, not lost', startCap.droppedStarts === 45
+      && startCap.processes.find((x) => x.pid === 1040).identity === 'pid-only' && startCap.processes.find((x) => x.pid === 1001).identity === 'started-in-trace');
+    const blank = hf.analyze(['HardFault, TimeStamp, Process Name ( PID), IOSize, ElapsedTime, FileName', 'HardFault, 1, a.exe (1), , , C:\\a.dll', 'HardFault, 2, a.exe (1), , , C:\\a.dll',
+      'HardFault, 3, b.exe (2), 0x1000, , C:\\b.dll', 'HardFault, 4, b.exe (2), , 250, C:\\b.dll'].join('\n'));
+    const pa = blank.processes.find((x) => x.pid === 1), pb = blank.processes.find((x) => x.pid === 2);
+    check('hardfault: an empty size or time cell is unmeasured (null), not 0; partial sums say how many they miss', pa.bytes === null && pa.ioMs === null && pa.unsized === 2
+      && pb.bytes === 4096 && pb.unsized === 1 && pb.ioMs === 0.3 && pb.untimed === 1 && blank.total.bytes === 4096 && blank.total.unsized === 3, JSON.stringify([pa, pb, blank.total]));
+    const allBlank = hf.analyze(['HardFault, TimeStamp, Process Name ( PID), IOSize, ElapsedTime, FileName', 'HardFault, 1, a.exe (1), , , C:\\a.dll'].join('\n'));
+    check('hardfault: when no fault carries a size the total is null', allBlank.total.bytes === null);
+    fs.rmSync(dir, { recursive: true, force: true });
+  };
   check('hardfault: a text without hard-fault events says so', hf.analyze('DiskRead, 1, a.exe (1)').missing.join() === 'HardFault' && hf.analyze('').processes.length === 0);
 }
 
 // ---- live probe on this node process (Windows): the C# compiles, threads and files both answer ------------------------
 (async () => {
+  await hardfaultFileChecks();
   const refused = (p, code) => fc.capturePath(p).then(() => false, (e) => e.message === code);
   check('capture: option-like and non-.rdc paths refused', await refused('-o.rdc', 'not_rdc') && await refused('notes.txt', 'not_rdc') && await refused('', 'not_rdc'));
   const missing = path.join(os.tmpdir(), 'aihub-missing-capture.rdc');

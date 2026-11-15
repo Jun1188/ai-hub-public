@@ -161,6 +161,7 @@ const file = (p, o = {}) => ({ path: p, change: 'upstream-changed', merge: 'clea
         if (args[0] === '--help') return { ok: true, out: o.contractOk === false && st.version !== '0.86.2' ? '  --yes-always\n' : '  --git, --no-git\n  --yes-always\n' };
         return { ok: false, out: '' };
       },
+      wheelGate: async () => ({ ok: !(o.gateRisks || []).length, risks: o.gateRisks || [], report: 'stub' }),
       runReview: async () => ({ ok: true, verdict: o.verdict || 'safe', reasons: [] }) } };
   };
 
@@ -181,6 +182,15 @@ const file = (p, o = {}) => ({ path: p, change: 'upstream-changed', merge: 'clea
     assert.strictEqual((await tools.syncTools(a.deps))[0].outcome, 'approval'); assert.deepStrictEqual(a.st.installs, []);
     const b = toolDeps({ installed: '0.99.0', latest: '1.0.0' });
     assert.strictEqual((await tools.syncTools(b.deps))[0].outcome, 'approval'); assert.deepStrictEqual(b.st.installs, []);
+  });
+
+  await check('tools: wheel safety gate finding or failed scan → approval before any install, no AI review', async () => {
+    for (const gateRisks of [['safety-block'], ['dependency-change'], ['safety-scan-unavailable']]) {
+      const { st, deps } = toolDeps({ gateRisks });
+      let reviewed = false; deps.runReview = async () => { reviewed = true; return { ok: true, verdict: 'safe', reasons: [] }; };
+      const [r] = await tools.syncTools(deps);
+      assert.strictEqual(r.outcome, 'approval'); assert.deepStrictEqual(r.safety, gateRisks); assert.deepStrictEqual(st.installs, []); assert.strictEqual(reviewed, false);
+    }
   });
 
   await check('tools: up to date and not installed are recorded without action', async () => {

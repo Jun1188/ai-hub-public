@@ -117,6 +117,64 @@ const tree = { [A]: skill('alpha', 'BAD 예전 alpha'), 'skills/dev/alpha/refere
     prop('p-other', 'governor-eval', '거버너 조건', ['src/core/governor/governor.js'], '2026-10-23T00:00:00Z')] }));
   const base1 = await ops['rsi.base'].fn({ scope: 'skills/dev' }, { runId: 'mod-1', state: {} });
   const brief = fs.readFileSync(base1.briefPath, 'utf8');
+  // 실행 시점 출발 제안: 승인된 제안만, 그래프가 선언한 키만, 실행 폴더에 source.json, 제안 → 실행 역방향 조회.
+  await check('source proposal: an approved one leads the brief, leaves source.json and is found from the proposal', async () => {
+    const r = await ops['rsi.base'].fn({ scope: 'skills/dev' }, { runId: 'src-1', state: { sourceProposalId: 'p-other' } });
+    assert.equal(r.sourceProposalId, 'p-other');
+    const text = fs.readFileSync(r.briefPath, 'utf8');
+    assert.ok(text.indexOf('이번 실행의 출발 제안') > 0 && text.indexOf('이번 실행의 출발 제안') < text.indexOf('## 허용 경로'));
+    assert.match(text, /\[p-other\] 거버너 조건/);
+    const src = JSON.parse(fs.readFileSync(path.join(path.dirname(r.briefPath), 'source.json'), 'utf8'));
+    assert.equal(src.proposalId, 'p-other'); assert.equal(src.runId, 'src-1'); assert.equal(src.approvedAt, '2026-10-23T00:00:00Z');
+    const runs = await require('../src/core/rsi/hub-operations').sourceRuns(odeps);
+    assert.deepEqual(runs['p-other'].map((x) => x.runId), ['src-1']);
+    assert.equal(runs['p-scoped'], undefined);
+    assert.ok(!fs.existsSync(path.join(path.dirname(base1.briefPath), 'source.json')));
+  });
+  await check('source proposal: unknown or not approved fails the step before any proposer runs', async () => {
+    const r = await ops['rsi.base'].fn({ scope: 'skills/dev' }, { runId: 'src-2', state: { sourceProposalId: 'p-missing' } });
+    assert.equal(r.ok, false); assert.match(r.error, /승인된 제안 목록에 없습니다/);
+    assert.ok(!fs.existsSync(path.join(path.dirname(base1.briefPath), '..', 'src-2', 'brief.md')));
+  });
+  await check('reinstall: a graph change never silently strands a paused run; the old graph is kept as a snapshot', async () => {
+    const graph = require('../src/core/pipeline-state-graph'), loops = require('../src/core/rsi/triple-loop'), crypto = require('crypto');
+    // 1.32.61까지의 L1 그래프(runInputs 없음): 지문 계산이 그대로여야 업데이트만으로는 멈춘 실행이 계속 재개된다.
+    const legacy = loops.l1Graph({}); delete legacy.runInputs;
+    const legacySha = graph.fingerprint(JSON.parse(JSON.stringify(legacy)));
+    assert.equal(legacySha, crypto.createHash('sha256').update(JSON.stringify(graph.validate(JSON.parse(JSON.stringify(legacy))))).digest('hex'));
+    assert.ok(!('runInputs' in graph.validate(JSON.parse(JSON.stringify(legacy)))));
+    assert.deepEqual(graph.runInput(legacy, undefined), {});
+    assert.throws(() => graph.runInput(legacy, { sourceProposalId: 'p-other' }), /받지 않는 실행 입력/);
+    const store = [{ id: 'rsi-l1-artifact', name: 'old', graph: legacy }], saves = [];
+    let runs = [{ runId: 'r-paused', pipelineId: 'rsi-l1-artifact', status: 'paused', graphCheckpoint: { graphSha: legacySha } },
+      { runId: 'r-done', pipelineId: 'rsi-l1-artifact', status: 'succeeded' }];
+    const pipeline = { list: () => store, history: (id) => runs.filter((r) => r.pipelineId === id), save: (p) => { saves.push(p.id); const i = store.findIndex((x) => x.id === p.id); if (i < 0) store.push(p); else store[i] = p; return p; } };
+    const d = { pipeline, dataDir };
+    const first = loops.install({ confirmed: true }, d), l1 = first.find((x) => x.id === 'rsi-l1-artifact');
+    assert.equal(l1.kept, true); assert.deepEqual(l1.pausedRuns, ['r-paused']); assert.ok(!saves.includes('rsi-l1-artifact'));
+    assert.equal(graph.fingerprint(JSON.parse(JSON.stringify(store[0].graph))), legacySha);
+    assert.equal(first.filter((x) => x.kept).length, 1);
+    const forced = loops.install({ confirmed: true, replacePaused: true }, d).find((x) => x.id === 'rsi-l1-artifact');
+    assert.deepEqual(forced.noLongerResumable, ['r-paused']); assert.equal(forced.changed, true);
+    const snap = JSON.parse(fs.readFileSync(path.join(dataDir, 'rsi', 'graph-snapshots', forced.snapshot), 'utf8'));
+    assert.equal(snap.graphSha, legacySha); assert.equal(graph.fingerprint(snap.graph), legacySha);
+    assert.deepEqual(store[0].graph.runInputs, ['sourceProposalId']);
+    assert.equal(runs.length, 2);
+    const again = loops.install({ confirmed: true }, d).find((x) => x.id === 'rsi-l1-artifact');
+    assert.equal(again.changed, false); assert.equal(again.snapshot, undefined);
+    store[0] = { id: 'rsi-l1-artifact', name: 'old', graph: legacy }; runs = runs.filter((r) => r.status !== 'paused');
+    assert.equal(loops.install({ confirmed: true }, d).find((x) => x.id === 'rsi-l1-artifact').changed, true);
+  });
+  await check('source proposal: only the L1 graph declares the run input; other keys and other graphs refuse it', async () => {
+    const graph = require('../src/core/pipeline-state-graph'), loops = require('../src/core/rsi/triple-loop');
+    const l1 = loops.LOOPS.find((l) => l.id === 'rsi-l1-artifact').build({}), l2 = loops.LOOPS.find((l) => l.id === 'rsi-l2-evaluator').build({});
+    assert.deepEqual(graph.runInput(l1, { sourceProposalId: 'p-other' }), { sourceProposalId: 'p-other' });
+    assert.deepEqual(graph.runInput(l1, undefined), {});
+    assert.throws(() => graph.runInput(l1, { scope: 'src' }), /받지 않는 실행 입력/);
+    assert.throws(() => graph.runInput(l1, { sourceProposalId: '../x y' }), /받지 않는 실행 입력/);
+    assert.throws(() => graph.runInput(l2, { sourceProposalId: 'p-other' }), /받지 않는 실행 입력/);
+    assert.throws(() => graph.validate({ ...l2, runInputs: ['judgeWorker'] }), /선언할 수 있는 키/);
+  });
   await check('R3: the brief lists approved research hypotheses that reach this scope', () => {
     assert(brief.includes('[p-approved1] 문맥 압축 메커니즘') && brief.includes('[p-scoped]') && !brief.includes('p-other'));
     assert(brief.indexOf('p-approved1') < brief.indexOf('p-scoped')); // 최근 승인 먼저

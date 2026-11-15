@@ -2,13 +2,14 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; font-src 'self' data:; frame-src 'self' about: https://embed.figma.com http://127.0.0.1:* http://localhost:*" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; media-src 'self' data: blob:; font-src 'self' data:; frame-src 'self' about: https://embed.figma.com http://127.0.0.1:* http://localhost:*" />
   <title>ai-hub</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="pipeline-graph.css" />
   <link rel="stylesheet" href="knowledge-graph.css" />
   <link rel="stylesheet" href="vendor/grapesjs/grapes.min.css" />
   <link rel="stylesheet" href="creation-studio.css" />
+  <link rel="stylesheet" href="resource-hub.css" />
 </head>
 <body>
   <header>
@@ -37,17 +38,18 @@
     <section id="tab-creation" class="tab">
       <div class="cs-heading"><div><h1>리소스 제작실</h1><p>화면에서 직접 만들고, 선택한 부분을 AI와 함께 다듬습니다.</p></div><span>편집 → 변경안 검토 → 저장 → 내보내기</span></div>
       <div class="cs-tabs" role="tablist" aria-label="리소스 제작 종류">
+        <button role="tab" aria-selected="false" aria-controls="cs-pane-hub" data-creation-pane="hub">리소스 허브</button>
         <button role="tab" aria-selected="true" aria-controls="cs-pane-web" data-creation-pane="web">웹 디자인</button>
         <button role="tab" aria-selected="false" aria-controls="cs-pane-images" data-creation-pane="images">이미지·리소스</button>
         <button role="tab" aria-selected="false" aria-controls="cs-pane-game" data-creation-pane="game">게임개발 스킬</button>
         <button role="tab" aria-selected="false" aria-controls="cs-pane-figma" data-creation-pane="figma">Figma 참조</button>
       </div>
       <div id="cs-pane-web" class="cs-pane" role="tabpanel">
-        <div class="cs-toolbar"><label for="cs-docs">문서</label><select id="cs-docs"></select><input id="cs-name" aria-label="디자인 이름"><button id="cs-new">새 문서</button><button id="cs-save" class="primary">저장</button><button id="cs-reload">다시 열기</button><button id="cs-import">HTML·JSON 가져오기</button><button id="cs-export-json">편집 JSON 내보내기</button><button id="cs-export-html">HTML 내보내기</button></div>
-        <div class="cs-toolbar"><button id="cs-undo">실행 취소</button><button id="cs-redo">다시 실행</button><label for="cs-device">화면 크기</label><select id="cs-device"><option>Desktop</option><option>Tablet</option><option>Mobile</option></select><button id="cs-preview">미리보기 전환</button><button id="cs-image">이미지 파일 넣기</button></div>
-        <div class="cs-toolbar"><input id="cs-page-url" aria-label="편집할 공개 GitHub Pages 주소" value="https://example.org/"><button id="cs-page-import">Awesome·웹페이지 가져오기</button><span class="hint">원본 사이트는 유지하고 편집용 디자인을 만듭니다.</span></div>
+        <div class="cs-toolbar"><label for="cs-docs">문서</label><select id="cs-docs"></select><input id="cs-name" aria-label="디자인 이름"><select id="cs-new-kind" aria-label="새 문서 종류"><option value="web">웹 페이지</option><option value="map">맵 (타일·영역·오브젝트)</option><option value="graph:dialogue">노드 · 대화 트리</option><option value="graph:quest">노드 · 퀘스트 흐름</option><option value="graph:skill">노드 · 스킬 트리</option><option value="graph:custom">노드 · 빈 그래프</option></select><button id="cs-new">새 문서</button><button id="cs-save" class="primary">저장</button><button id="cs-reload">다시 열기</button><button id="cs-import">HTML·JSON 가져오기</button><button id="cs-export-json">편집 JSON 내보내기</button><button id="cs-export-html">HTML 내보내기</button><button id="cs-export-tmj" class="cs-map-only">Tiled .tmj 내보내기</button><button id="cs-export-png" class="cs-visual-only">PNG 내보내기</button></div>
+        <div class="cs-toolbar"><button id="cs-undo">실행 취소</button><button id="cs-redo">다시 실행</button><span class="cs-web-only"><label for="cs-device">화면 크기</label> <select id="cs-device"><option>Desktop</option><option>Tablet</option><option>Mobile</option></select> <button id="cs-preview">미리보기 전환</button> <button id="cs-image">이미지 파일 넣기</button></span></div>
+        <div class="cs-toolbar cs-web-only"><input id="cs-page-url" aria-label="편집할 공개 GitHub Pages 주소" value="https://example.org/"><button id="cs-page-import">Awesome·웹페이지 가져오기</button><span class="hint">원본 사이트는 유지하고 편집용 디자인을 만듭니다.</span></div>
         <p id="cs-status" role="status" aria-live="polite">웹 디자인을 여는 중</p>
-        <div class="cs-layout"><div class="cs-workspace"><div id="cs-canvas" aria-label="직접 편집할 웹 디자인"></div><p class="hint">블록을 끌어 놓고, 글자를 두 번 눌러 편집하세요. 오른쪽 스타일 패널에서 간격·열·색상을 바꿀 수 있습니다. 편집은 이 PC에 자동 저장되며 공개 사이트 게시는 별도입니다.</p></div>
+        <div class="cs-layout"><div class="cs-workspace"><div id="cs-canvas" aria-label="직접 편집할 웹 디자인"></div><div id="cs-visual" class="cv" hidden><div class="cs-toolbar cv-tools" role="toolbar" aria-label="맵·노드 편집 도구"></div><div class="cv-main"><div class="cv-stage" tabindex="0" aria-label="맵·노드 캔버스. 도구 단축키 V·B·E·G·R·O·N, Delete로 삭제, Ctrl+Z로 실행 취소"></div><div class="cv-inspector" aria-live="polite"></div></div><details class="cv-source" open><summary>원본 JSON · 고치면 캔버스에 바로 반영됩니다</summary><textarea class="cv-json" rows="14" spellcheck="false" aria-label="시각 문서 원본 JSON"></textarea><p class="hint cv-json-error" role="status"></p></details><p class="hint">JSON이 다시 편집할 원본이고, HTML·PNG·Tiled 내보내기가 결과물입니다. 편집은 이 PC에 자동 저장됩니다.</p></div><p class="hint cs-web-only">블록을 끌어 놓고, 글자를 두 번 눌러 편집하세요. 오른쪽 스타일 패널에서 간격·열·색상을 바꿀 수 있습니다. 편집은 이 PC에 자동 저장되며 공개 사이트 게시는 별도입니다.</p></div>
           <aside class="card cs-sidebar"><h2>선택 요소와 AI 협업</h2><div id="cs-selected"></div><button id="cs-parent">상위 레이아웃 선택</button><label for="cs-instruction">수정 지시</label><textarea id="cs-instruction" rows="5" placeholder="예: 이 카드의 제목은 유지하고 이미지와 본문 사이 간격만 16px로 줄여줘. 모바일에서는 세로로 배치해줘."></textarea>
             <label for="cs-ai-worker">AI 작업자</label><select id="cs-ai-worker"><option value="codex">Codex</option><option value="agy">Antigravity</option></select>
             <label class="row"><input id="cs-ai-consent" type="checkbox">선택 요소의 글자·스타일·하위 요소를 선택한 AI에 보냅니다.</label>
@@ -56,11 +58,15 @@
           </aside>
         </div>
       </div>
+      <div id="cs-pane-hub" class="cs-pane" role="tabpanel" hidden>
+        <div class="card"><h2>리소스 허브</h2><p class="hint">분류마다 원본 도구(voicebox·ComfyUI·MCP·Herdr)의 상태와 모인 결과물을 한눈에 봅니다. 분류를 누르면 그 도구를 조작하고, 결과를 자산함에 모아 합칩니다.</p><div class="row"><label for="rh-box">자산함</label><select id="rh-box"></select><input id="rh-box-new" aria-label="새 자산함 이름" placeholder="새 자산함 이름 (영문 소문자)"><button id="rh-box-add">만들기</button><button id="rh-refresh">새로고침</button></div><div id="rh-overview" class="rh-grid"></div></div>
+        <div id="rh-workspace" class="card" hidden><h2 id="rh-ws-title"></h2><p id="rh-ws-detail" class="hint"></p><div id="rh-tool"></div><h3>자산</h3><div class="row"><button id="rh-import">가져오기</button><button id="rh-select-all">이 분류 전체 선택</button><button id="rh-remove">선택 항목 휴지통으로</button></div><p id="rh-selection" class="hint"></p><div id="rh-assets" class="rh-assets"></div><div id="rh-preview"></div><h3>합치기</h3><div id="rh-combine"></div><pre id="rh-output" class="output" aria-live="polite"></pre></div>
+      </div>
       <div id="cs-pane-images" class="cs-pane" role="tabpanel" hidden>
-        <div class="cs-resource-grid"><div class="card"><h2>이미지 도구 연결</h2><p class="hint">GPT Image·Antigravity Image는 등록된 MCP 도구를 선택해 실행합니다. 공급자별 입력 계약을 그대로 표시하며 키는 기존 연결의 암호화 저장소에서 관리합니다.</p>
-          <label for="cr-provider">리소스 공급자</label><select id="cr-provider"><option value="gpt-image">GPT Image</option><option value="antigravity-image">Antigravity Image</option></select><div class="row"><button id="cr-refresh">연결 목록</button><button id="cr-connections">MCP 연결 설정</button></div>
-          <label for="cr-server">MCP 서버</label><select id="cr-server"><option value="">연결 목록을 불러오세요</option></select><label for="cr-tool">제작 도구</label><select id="cr-tool"></select><details><summary>실제 도구의 입력 명세</summary><pre id="cr-schema" class="output"></pre></details><label for="cr-args">제작 입력 (도구 명세에 맞는 JSON)</label><textarea id="cr-args" rows="7">{"prompt":"게임 UI용 배경 이미지"}</textarea><button id="cr-run" class="primary">리소스 제작 요청</button>
-        </div><div class="card"><h2>ComfyUI</h2><p>기존 로컬 워크플로와 GPU 실행 제어를 그대로 사용합니다.</p><button id="cr-comfy-controls">런타임 상태·시작</button><button id="cr-comfy-show">연결된 ComfyUI 화면 열기</button><label for="cr-comfy-workflow">API 워크플로 JSON 경로</label><input id="cr-comfy-workflow"><label for="cr-comfy-inputs">노드 입력</label><textarea id="cr-comfy-inputs" rows="4">{}</textarea><button id="cr-comfy-run">ComfyUI 워크플로 실행</button></div></div>
+        <div class="cs-resource-grid"><div class="card"><h2>리소스 도구 연결</h2><p class="hint">GPT Image·Antigravity Image·voicebox 음성은 등록된 MCP 도구를 선택해 실행합니다. ComfyUI는 이 PC의 로컬 실행기를 씁니다. 공급자별 입력 계약을 그대로 표시하며 키는 기존 연결의 암호화 저장소에서 관리합니다.</p>
+          <label for="cr-provider">리소스 공급자</label><select id="cr-provider"><option value="gpt-image">GPT Image</option><option value="antigravity-image">Antigravity Image</option><option value="comfyui">ComfyUI (이 PC)</option><option value="voicebox">voicebox 음성 (이 PC)</option></select><p id="cr-provider-status" class="hint" aria-live="polite"></p><button id="cr-provider-action" hidden></button><div id="cr-mcp-fields"><div class="row"><button id="cr-refresh">연결 목록</button><button id="cr-connections">MCP 연결 설정</button></div>
+          <label for="cr-server">MCP 서버</label><select id="cr-server"><option value="">연결 목록을 불러오세요</option></select><label for="cr-tool">제작 도구</label><select id="cr-tool"></select><details><summary>실제 도구의 입력 명세</summary><pre id="cr-schema" class="output"></pre></details><label for="cr-args">제작 입력 (도구 명세에 맞는 JSON)</label><textarea id="cr-args" rows="7">{"prompt":"게임 UI용 배경 이미지"}</textarea><button id="cr-run" class="primary">리소스 제작 요청</button></div>
+        </div><div class="card" id="cr-comfy-card"><h2>ComfyUI</h2><p>기존 로컬 워크플로와 GPU 실행 제어를 그대로 사용합니다.</p><button id="cr-comfy-controls">런타임 상태·시작</button><button id="cr-comfy-show">연결된 ComfyUI 화면 열기</button><label for="cr-comfy-workflow">API 워크플로 JSON 경로</label><input id="cr-comfy-workflow"><label for="cr-comfy-inputs">노드 입력</label><textarea id="cr-comfy-inputs" rows="4">{}</textarea><button id="cr-comfy-run">ComfyUI 워크플로 실행</button><button id="cr-resource-pipeline">규격 → 생성 → 대조 파이프라인 초안</button></div></div>
 
         <div class="card"><h2>Herdr 에이전트에서 리소스 제작</h2><p>이미지 MCP가 없으면 Codex·Antigravity의 기존 세션에 제작을 지시할 수 있습니다. 실제 이미지 기능·할당량은 해당 에이전트의 응답으로 확인합니다. 결과 파일은 웹 디자인의 이미지 파일 넣기로 가져오세요.</p><div class="row"><label for="cr-herdr-session">세션</label><input id="cr-herdr-session" value="default"><label for="cr-herdr-target">에이전트 pane</label><input id="cr-herdr-target" placeholder="w1:p1"></div><label for="cr-herdr-prompt">이미지 제작 지시</label><textarea id="cr-herdr-prompt" rows="4" placeholder="예: 투명 배경의 2D 게임 아이콘 4개. 결과를 프로젝트의 Generated 폴더에 저장해줘."></textarea><button id="cr-herdr-run">선택한 공급자로 제작 지시</button><button id="cr-herdr-open">Herdr 세션 관리</button><pre id="cr-herdr-output" class="output"></pre></div>
         <div id="cr-gallery" class="cs-gallery"></div><pre id="cr-output" class="output" aria-live="polite"></pre><iframe id="cr-comfy-frame" class="cs-frame" title="이 PC의 ComfyUI" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"></iframe>
@@ -217,6 +223,18 @@
         <p class="hint">캡처는 직접 만듭니다 — Unreal: RenderDoc 플러그인의 뷰포트 캡처 버튼 또는 콘솔 <code>renderdoc.CaptureFrame</code>, Unity: Game 뷰의 RenderDoc 버튼. Hub는 프로그램을 실행하거나 주입하지 않고 만든 캡처만 읽습니다. 캡처를 만든 RenderDoc 버전이 rdc의 모듈 버전보다 새로우면 열리지 않을 수 있습니다.</p>
       </div>
       <div class="card">
+        <h2>하드 폴트 덤프 읽기 <span class="hint">직접 수집한 xperf dumper 텍스트(.txt)를 읽어 무엇을 디스크에서 다시 읽었는지 프로세스별로 나눕니다. 읽기만 합니다.</span></h2>
+        <div class="row">
+          <button id="dbg-hf-pick" class="small">덤프 파일 고르기</button>
+          <span id="dbg-hf-file" class="hint">고른 파일 없음</span>
+          <button id="dbg-hf-start" class="small primary" disabled>읽기</button>
+          <span id="dbg-hf-state" class="hint" aria-live="polite"></span>
+        </div>
+        <div id="dbg-hf-summary" class="statusline"></div>
+        <table id="dbg-hf-processes" class="table"></table>
+        <p class="hint">Hub는 커널 추적을 시작하지 않습니다. 수집은 관리자 창에서 직접 합니다. 추적 시각은 추적 시작부터 잰 값이라 위 자원 기록의 시각과 맞춰 보지 않았습니다.</p>
+      </div>
+      <div class="card">
         <h2>프로세스 상세 <span class="hint">PID는 대시보드 프로세스 표에서 고르거나 칸의 제안 목록에서 · 하드웨어 점유 · 바쁜 스레드 · 메모리 맵 파일과 RAM으로 읽혀 들어오는 속도</span></h2>
         <div class="row">
           <label class="row">PID <input id="dbg-inspect-pid" type="number" min="1" list="dbg-pids" style="width:120px" /></label>
@@ -266,7 +284,7 @@
 
 <div id="pg-workspace" class="pg-workspace">
 
-<div id="game-pipeline-controls" class="card"><h3>게임개발 루프</h3><p>기획 → 리소스 → 구현 → 플레이 → 검토. 승인 지점과 개선 횟수 상한을 포함합니다.</p><div class="row"><label for="game-engine">엔진</label><select id="game-engine"><option>Unity</option><option>Unreal</option><option>기타</option></select><button id="game-template-load">게임 루프 초안 불러오기</button><label for="game-step-type">실행 연결</label><select id="game-step-type"><option value="mcp-tool">엔진 MCP</option><option value="comfy-workflow">ComfyUI 리소스</option><option value="offload">AI 변경안</option><option value="herdr-agent">Herdr 에이전트</option><option value="unity-batch">Unity 배치 메서드</option><option value="uat">Unreal UAT</option></select></div><p class="hint">기본 초안은 사람이 확인하고 재개하는 검토 노드입니다. 필요한 노드를 실행 노드로 바꿔 연결할 수 있습니다.</p>
+<div id="game-pipeline-controls" class="card"><h3>게임개발 루프</h3><p>기획 → 리소스 → 구현 → 플레이 → 검토. 승인 지점과 개선 횟수 상한을 포함합니다.</p><div class="row"><label for="game-engine">엔진</label><select id="game-engine"><option>Unity</option><option>Unreal</option><option>기타</option></select><button id="game-template-load">게임 루프 초안 불러오기</button><label for="game-step-type">실행 연결</label><select id="game-step-type"><option value="mcp-tool">엔진 MCP</option><option value="comfy-workflow">ComfyUI 리소스</option><option value="offload">AI 변경안</option><option value="herdr-agent">Herdr 에이전트</option><option value="unity-batch">Unity 배치 메서드</option><option value="uat">Unreal UAT</option></select></div><div class="row"><label for="resource-template-kind">리소스 제작</label><select id="resource-template-kind"><option value="image">이미지</option><option value="voice">음성</option><option value="game-asset">게임 리소스</option></select><button id="resource-template-load">리소스 파이프라인 초안 불러오기</button></div><p class="hint">기본 초안은 사람이 확인하고 재개하는 검토 노드입니다. 필요한 노드를 실행 노드로 바꿔 연결할 수 있습니다.</p>
 <div class="row"><label for="game-edge-kind">선택 노드의 연결</label><select id="game-edge-kind"><option value="next">다음</option><option value="onTrue">참</option><option value="onFalse">거짓</option><option value="onError">실패</option></select><select id="game-edge-target" aria-label="연결할 대상 노드"></select><button id="game-edge-connect">연결</button></div><div id="game-node-inspector"></div></div>
 
 <h3>상태 그래프 편집기</h3><p>상태 → 조건 분기 → 반복 → 검토 → 재개. 노드를 눌러 속성창에서 연결을 편집하고, 끌어서 배치합니다. 실행 중에는 현재 노드와 방문 횟수가 표시됩니다.</p>
@@ -804,6 +822,7 @@
             <option value="aider">Aider</option>
             <option value="pipeline">파이프라인</option>
             <option value="command">채팅 명령</option>
+            <option value="skilleval">스킬 평가·정리</option>
           </select>
           <button id="hist-refresh">새로고침</button>
         </div>
@@ -1002,8 +1021,12 @@
   <script src="tabs/self-improvement.js"></script>
   <script src="creation-elements.js"></script>
   <script src="creation-blocks.js"></script>
+  <script src="creation-visual-model.js"></script>
+  <script src="tabs/creation-visual.js"></script>
   <script src="tabs/creation-studio.js"></script>
   <script src="tabs/creation-resources.js"></script>
+  <script src="resource-hub-render.js"></script>
+  <script src="tabs/resource-hub.js"></script>
   <script src="tabs/herdr.js"></script>
   <script src="public-lite.js"></script>
   <script src="boot.js"></script>

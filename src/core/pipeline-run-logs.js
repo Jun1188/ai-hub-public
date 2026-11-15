@@ -8,13 +8,27 @@ const path = require('path');
 const LOG_FLUSH_MS = 30;
 /** cap for readLog — Unity/UAT logs can reach hundreds of MB */
 const MAX_LOG_READ_BYTES = 2 * 1024 * 1024;
+// How long a following step waits for the preceding step's log to reach the file without any progress. A healthy local
+// write returns in milliseconds; this is twice the 5 s a cancelled child gets before it is force-killed. A slow disk that
+// is still draining its backlog keeps the wait alive; only a write that stops reporting back ends the step.
+const INPUT_WAIT_MS = 10000;
+/** Resolves 'late' once `pending()` (bytes still queued) has not gone down for waitMs; cancel() stops the watch. */
+function stallWatch(pending, waitMs) {
+  let timer, seen = pending();
+  const promise = new Promise((resolve) => {
+    const check = () => { const now = pending(); if (now < seen) { seen = now; timer = setTimeout(check, waitMs); } else resolve('late'); };
+    timer = setTimeout(check, waitMs);
+  });
+  return { promise, cancel: () => clearTimeout(timer) };
+}
+const LOG_CAP_PREFIX = '[hub] 로그가 커서 마지막 ';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // A step whose log file failed keeps this in fileStreams: later chunks still reach the GUI, and run cleanup ends it like a stream.
 const DROPPED = { write() {}, end() {} };
 
 /** root: logs folder · emit(channel, payload): GUI stream · onChunk(runId, chunk): graph step output capture · onWarning(runId, text): record why */
-function createRunLogs({ root, emit, onChunk, onWarning = () => {} }) {
+function createRunLogs({ root, emit, onChunk, onWarning = () => {}, inputWaitMs = INPUT_WAIT_MS }) {
   function logDir(runId) {
     return path.join(root, runId);
   }
@@ -34,7 +48,7 @@ function createRunLogs({ root, emit, onChunk, onWarning = () => {} }) {
     try {
       const buf = Buffer.alloc(MAX_LOG_READ_BYTES);
       fs.readSync(fd, buf, 0, MAX_LOG_READ_BYTES, size - MAX_LOG_READ_BYTES);
-      return `[hub] 로그가 커서 마지막 ${Math.round(MAX_LOG_READ_BYTES / 1024 / 1024)}MB만 표시합니다\r\n` + buf.toString('utf8');
+      return `${LOG_CAP_PREFIX}${Math.round(MAX_LOG_READ_BYTES / 1024 / 1024)}MB만 표시합니다\r\n` + buf.toString('utf8');
     } finally {
       fs.closeSync(fd);
     }
@@ -45,11 +59,21 @@ function createRunLogs({ root, emit, onChunk, onWarning = () => {} }) {
   const logBuffers = new Map(); // runId -> { entries, timer }
   const fileStreams = new Map(); // `${runId}:${stepIndex}` -> WriteStream
 
-  async function readStepInput(runId, stepIndex) {
+  async function readStepInput(runId, stepIndex, { signal } = {}) {
     const writer = fileStreams.get(`${runId}:${stepIndex}`);
     if (writer === DROPPED) throw new Error('이전 단계의 로그 파일을 기록하지 못했습니다.');
     // Write callbacks run in order. Wait for earlier chunks without closing a stream owned by the run.
-    if (writer) await new Promise((resolve, reject) => writer.write('', error => error ? reject(error) : resolve()));
+    // The wait is bounded and ends at once when the run is cancelled: a device that never calls back must not hold the run.
+    if (writer) await new Promise((resolve, reject) => {
+      const watch = stallWatch(() => Number(writer.writableLength) || 0, inputWaitMs);
+      const settle = (fn, value) => { watch.cancel(); signal?.removeEventListener('abort', onAbort); fn(value); };
+      const onAbort = () => settle(resolve);
+      watch.promise.then(() => settle(reject, new Error(`이전 단계의 로그 쓰기가 ${inputWaitMs / 1000}초 동안 진행되지 않았습니다. 불완전한 로그로 다음 단계를 실행하지 않습니다.`)));
+      if (signal?.aborted) return onAbort();
+      signal?.addEventListener('abort', onAbort, { once: true });
+      writer.write('', error => error ? settle(reject, error) : settle(resolve));
+    });
+    if (signal?.aborted) return '';
     return readLog(runId, stepIndex);
   }
 
@@ -111,4 +135,4 @@ function createRunLogs({ root, emit, onChunk, onWarning = () => {} }) {
   return { logDir, readLog, readStepInput, appendLog, flushLogBuffer, logBuffers, fileStreams };
 }
 
-module.exports = { createRunLogs, UUID_RE };
+module.exports = { createRunLogs, stallWatch, UUID_RE, INPUT_WAIT_MS, LOG_CAP_PREFIX };

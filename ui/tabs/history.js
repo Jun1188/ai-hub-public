@@ -4,7 +4,7 @@
 
 // ---- history tab ---------------------------------------------------------------
 
-const HIST_KIND = { delegation: '로컬 모델 호출', offload: 'offload', aider: 'Aider', pipeline: '파이프라인', command: '채팅 명령' };
+const HIST_KIND = { delegation: '로컬 모델 호출', offload: 'offload', aider: 'Aider', pipeline: '파이프라인', command: '채팅 명령', skilleval: '스킬 평가' };
 const HIST_STATUS = {
   ok: ['ok', '성공'], failed: ['bad', '실패'], escalated: ['warn', '에스컬레이션'], skipped: ['warn', '건너뜀'],
   running: ['warn', '실행 중'], paused: ['warn', '일시정지'], cancelled: ['hint', '중지됨'],

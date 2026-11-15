@@ -37,6 +37,7 @@ const deps = {
       reason: 'local_not_viable: on-battery', createdAt: '2026-07-01T00:00:00.000Z', finishedAt: '2026-07-01T00:00:01.000Z', usage: { workerMs: 1000 } },
   ] },
   aiderDir,
+  skillEvalDir: null, // 공유 저장소의 실제 평가 기록을 읽지 않는다
   pipeline: { history: () => [
     { runId: 'r1', pipelineId: 'p1', pipelineName: '빌드', status: 'failed', startedAt: '2026-07-30T07:07:00.000Z', finishedAt: '2026-07-30T07:08:30.000Z',
       steps: [{ status: 'succeeded' }, { status: 'failed' }] },

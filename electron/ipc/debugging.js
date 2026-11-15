@@ -33,6 +33,17 @@ function register(ctx) {
     return res.canceled ? '' : res.filePaths[0];
   });
   handle('dbg:capture', (file) => background(() => frameCapture.analyze({ path: file }), (r) => send('dbg:captureDone', r)));
+  // Hard-fault dump: read-only and only the file the user just picked in the dialog — the page never supplies a path.
+  let hardfaultFile = '';
+  handle('dbg:pickHardfault', async () => {
+    const res = await dialog.showOpenDialog(window(), { title: '하드 폴트 덤프 (xperf dumper 텍스트)', properties: ['openFile'], filters: [{ name: 'xperf dumper text', extensions: ['txt'] }] });
+    hardfaultFile = res.canceled ? '' : res.filePaths[0];
+    return hardfaultFile ? require('path').basename(hardfaultFile) : '';
+  });
+  handle('dbg:hardfault', () => {
+    if (!hardfaultFile) throw new Error('먼저 덤프 파일을 고르세요.');
+    return background(() => require('../../src/core/debugging/hardfault-trace').analyzeFile(hardfaultFile), (r) => send('dbg:hardfaultDone', r));
+  });
 }
 
 module.exports = { register };

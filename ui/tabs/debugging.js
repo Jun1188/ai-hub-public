@@ -206,3 +206,48 @@ $('dbg-capture-pick').addEventListener('click', async () => {
   const file = await call(window.hub.dbgPickCapture);
   if (file) $('dbg-capture-path').value = file;
 });
+// 하드 폴트 덤프: 사용자가 대화상자에서 고른 파일 하나만 읽는다. 경로는 화면에서 보내지 않는다.
+const DBG_HF_SOURCE = { pagefile: '페이지 파일', image: '실행 이미지', mapped: '매핑 파일', unknown: '알 수 없음' };
+const DBG_HF_IDENTITY = { 'started-in-trace': '추적 중 시작', 'running-before-trace': '추적 전부터 실행', 'pid-only': 'PID만 확인' };
+const dbgHfMB = (bytes) => (bytes === null ? '기록 없음' : `${(bytes / 1048576).toFixed(1)} MB`);
+$('dbg-hf-pick').addEventListener('click', async () => {
+  try {
+    const name = await call(window.hub.dbgPickHardfault);
+    $('dbg-hf-file').textContent = name || '고른 파일 없음';
+    $('dbg-hf-start').disabled = !name;
+    $('dbg-hf-state').textContent = '';
+  } catch (e) { $('dbg-hf-state').textContent = e.message; }
+});
+$('dbg-hf-start').addEventListener('click', async () => {
+  try {
+    $('dbg-hf-start').disabled = true; $('dbg-hf-pick').disabled = true;
+    $('dbg-hf-state').textContent = '읽는 중… (큰 덤프는 1분 넘게 걸립니다)';
+    await call(window.hub.dbgHardfault);
+  } catch (e) { $('dbg-hf-start').disabled = false; $('dbg-hf-pick').disabled = false; $('dbg-hf-state').textContent = e.message; }
+});
+window.hub.onDbgHardfaultDone((r) => {
+  $('dbg-hf-start').disabled = false; $('dbg-hf-pick').disabled = false;
+  $('dbg-hf-summary').textContent = ''; $('dbg-hf-processes').textContent = '';
+  if (r.error) { $('dbg-hf-state').textContent = r.error; return; }
+  if (r.missing.includes('HardFault')) { $('dbg-hf-state').textContent = '이 파일에 하드 폴트 기록이 없습니다. HARD_FAULTS 플래그로 수집한 dumper 텍스트인지 확인하세요.'; return; }
+  $('dbg-hf-state').textContent = `${r.file} · ${dbgHfMB(r.bytes)}`;
+  const seconds = r.span.firstUs === null ? null : ((r.span.lastUs - r.span.firstUs) / 1e6).toFixed(1);
+  $('dbg-hf-summary').innerHTML = `하드 폴트 <b>${r.total.faults.toLocaleString()}</b>건 · ${esc(dbgHfMB(r.total.bytes))}`
+    + ` · ${Object.entries(r.total.sources).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(DBG_HF_SOURCE[k] || k)} ${n.toLocaleString()}`).join(' · ')}`
+    + (seconds === null ? '' : ` · 추적 안에서 ${seconds}초 구간`)
+    + (r.droppedFaults ? `<div class="warn">기록이 많아 뒤쪽 ${r.droppedFaults.toLocaleString()}건은 세지 않았습니다.</div>` : '')
+    + (r.stoppedAtLineLimit ? `<div class="warn">줄 수 상한(${r.lines.toLocaleString()}줄)에서 읽기를 멈췄습니다. 그 뒤는 포함되지 않았습니다.</div>` : '')
+    + (r.skippedLongLines ? `<div class="warn">너무 긴 줄 ${r.skippedLongLines.toLocaleString()}개는 건너뛰었습니다.</div>` : '')
+    + (r.droppedStarts ? `<div class="warn">프로세스 시작 기록이 많아 ${r.droppedStarts.toLocaleString()}개는 식별에 쓰지 않았습니다(해당 프로세스는 'PID만 확인').</div>` : '')
+    + (r.total.unsized && r.total.bytes !== null ? `<div class="hint">크기가 기록되지 않은 ${r.total.unsized.toLocaleString()}건은 합계에 없습니다.</div>` : '')
+    + (r.missing.length ? `<div class="warn">이 덤프에 없는 열: ${esc(r.missing.join(', '))} — 해당 칸은 '기록 없음'입니다.</div>` : '')
+    + '<div class="hint">분류는 파일 이름 기준입니다. 데이터로 매핑된 DLL도 실행 이미지로 나옵니다. 누가 메모리를 밀어냈는지는 이 기록으로 알 수 없습니다.</div>';
+  if (!r.processes.length) return;
+  $('dbg-hf-processes').innerHTML = '<tr><th>프로세스</th><th>식별</th><th>폴트</th><th>다시 읽은 크기</th><th>읽기 대기</th><th>주된 원천</th><th>많이 읽은 파일</th><th>Hub 기록과 시각 일치</th></tr>'
+    + r.processes.map((p) => `<tr><td>${esc(p.name || '(이름 없음)')} <span class="hint">PID ${p.pid ?? '-'}</span></td>`
+      + `<td>${esc(DBG_HF_IDENTITY[p.identity] || p.identity)}${p.pidReused ? '<div class="hint">이 PID가 추적 중 다른 프로세스에도 쓰였습니다</div>' : ''}</td>`
+      + `<td>${p.faults.toLocaleString()}</td><td>${esc(dbgHfMB(p.bytes))}${p.bytes !== null && p.unsized ? `<div class="hint">${p.unsized.toLocaleString()}건 크기 기록 없음</div>` : ''}</td>`
+      + `<td>${p.ioMs === null ? '기록 없음' : `${p.ioMs.toLocaleString()} ms`}${p.ioMs !== null && p.untimed ? `<div class="hint">${p.untimed.toLocaleString()}건 시간 기록 없음</div>` : ''}</td>`
+      + `<td>${esc(DBG_HF_SOURCE[p.dominant] || p.dominant)}<div class="hint">${Object.entries(p.sources).map(([k, v]) => `${esc(DBG_HF_SOURCE[k] || k)} ${v.faults.toLocaleString()}`).join(' · ')}</div></td>`
+      + `<td>${p.topFiles.map((f) => esc(f.file)).join('<br>') || '-'}</td><td class="hint">미확인</td></tr>`).join('');
+});

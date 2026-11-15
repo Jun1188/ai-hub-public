@@ -16,7 +16,9 @@ async function overview(deps = {}) {
     const ids = new Set((deps.pipeline || require('../pipeline')).list().map((p) => p.id));
     return require('./triple-loop').LOOPS.map((l) => ({ id: l.id, name: l.name, installed: ids.has(l.id) }));
   });
-  const proposals = await part(async () => (await require('./research-agents').list({}, deps)).slice(0, 40).map((p) => ({ id: p.id, loop: p.loop, origin: p.origin, title: p.title,
+  // 제안에서 출발한 L1 실행(역방향): 읽지 못하면 빈 칸으로 두고 제안 목록은 그대로 보여 준다.
+  const sourceRuns = await require('./hub-operations').sourceRuns(deps).catch(() => ({}));
+  const proposals = await part(async () => (await require('./research-agents').list({}, deps)).slice(0, 40).map((p) => ({ id: p.id, runs: (sourceRuns[p.id] || []).slice(0, 5), loop: p.loop, origin: p.origin, title: p.title,
     hypothesis: p.hypothesis.slice(0, 400), targets: p.targets.slice(0, 5), state: p.state, review: p.review ? { verdict: p.review.verdict, score: p.review.score, reasons: p.review.reasons, prior: p.review.prior || null } : null,
     producer: p.producer || null, applicable: !!p.payload })));
   // L3 검토를 사람 결정으로 잰 것: 검토 결론 × 결정, recommend 비율(변별), 원천별 승인 기준율, 낡은 근거의 열린 제안.
@@ -33,7 +35,8 @@ async function overview(deps = {}) {
   const obsidian = await part(() => require('../obsidian/obsidian-link').detect(deps));
   const library = await part(() => require('./experience-library').domains(deps));
   const capabilityGaps = await part(() => require('./capability-gaps').gaps(deps)); // 연구 예약이 읽는 검색 질의(고정 어휘)
-  return { evaluation: { deterministic: det, agent, meta, agentItems, metaTrend }, loops, proposals, proposalReview, cache, harnesses, bus, governor, structure, obsidian, library, capabilityGaps };
+  const skillEval = await part(() => require('../skill-eval').overview(deps)); // 스킬별 평가표: 기준별 유효 가중치·근거, 압축·정리 계획
+  return { evaluation: { deterministic: det, agent, meta, agentItems, metaTrend }, loops, proposals, proposalReview, cache, harnesses, bus, governor, structure, obsidian, library, capabilityGaps, skillEval };
 }
 
 module.exports = { overview };

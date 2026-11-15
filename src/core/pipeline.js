@@ -217,8 +217,16 @@ function removePipeline(id) {
 // runs.json에는 graphCheckpoint만 둔다. graphState는 그 data와 같은 값이라 읽을 때 채운다(실제 L1 기록에서 26 KB가 두 번 저장됐다).
 const withGraphState = (r) => (r && r.graphCheckpoint ? { ...r, graphState: r.graphCheckpoint.data } : r);
 
+// 멈춘 실행은 멈출 때의 그래프가 지금 저장된 그래프와 같을 때만 재개된다. 목록에서 미리 알 수 있게 표시한다.
+function markResumable(runs) {
+  if (!runs.some((r) => r.status === 'paused' && r.graphCheckpoint)) return runs;
+  const graph = require('./pipeline-state-graph'), shas = new Map();
+  for (const p of list()) if (p.graph) { try { shas.set(p.id, graph.fingerprint(JSON.parse(JSON.stringify(p.graph)))); } catch { /* 지금 그래프가 유효하지 않으면 재개도 안 된다 */ } }
+  return runs.map((r) => (r.status === 'paused' && r.graphCheckpoint ? { ...r, resumable: shas.get(r.pipelineId) === r.graphCheckpoint.graphSha } : r));
+}
+
 function history(pipelineId) {
-  const runs = readJson(RUNS_FILE, 'runs').runs.map(withGraphState);
+  const runs = markResumable(readJson(RUNS_FILE, 'runs').runs.map(withGraphState));
   return pipelineId ? runs.filter((r) => r.pipelineId === pipelineId) : runs;
 }
 
@@ -226,7 +234,7 @@ function persistRun(record) {
   const f = readJson(RUNS_FILE, 'runs');
   const others = f.runs.filter((r) => r.runId !== record.runId);
   // 읽을 때 채운 사본을 다시 저장하는 경우(재개·취소)와 1.32.10까지의 기록에서도 중복을 뺀다.
-  f.runs = [record, ...others].slice(0, MAX_RUN_HISTORY).map(({ graphState: _copy, ...r }) => r);
+  f.runs = [record, ...others].slice(0, MAX_RUN_HISTORY).map(({ graphState: _copy, resumable: _derived, ...r }) => r);
   writeJson(RUNS_FILE, f);
 }
 
@@ -267,7 +275,7 @@ function cleanupOrphanLogs() {
 // 단계 로그 파일·GUI 실시간 로그는 pipeline-run-logs.js. 그래프 단계 출력은 실행 중인 run에 따로 담는다.
 const { readLog, readStepInput, appendLog, flushLogBuffer, logBuffers, fileStreams } = require('./pipeline-run-logs').createRunLogs({
   root: LOGS_ROOT, emit,
-  onChunk: (runId, chunk) => { const graphRun = active.get(runId); if (graphRun?.graphCapture) graphRun.graphCapture.text = (graphRun.graphCapture.text + chunk).slice(-12000); },
+  onChunk: (runId, chunk) => { const graphRun = active.get(runId); if (graphRun?.graphCapture) require('./pipeline-graph-adapter').capture(graphRun.graphCapture, chunk); },
   onWarning: (runId, text) => { const r = active.get(runId); if (r) (r.record.warnings = r.record.warnings || []).push(text); },
 });
 
@@ -301,11 +309,14 @@ function cancel(runId) {
   return { cancelled: true };
 }
 
-function start(pipelineId, projectIdOverride) {
+function start(pipelineId, projectIdOverride, runInput) {
   const pipeline = list().find((p) => p.id === pipelineId);
   if (!pipeline) throw new Error(`파이프라인을 찾을 수 없습니다: ${pipelineId}`);
 
   if(pipeline.graph)require('./pipeline-state-graph').validate(pipeline.graph);
+  // Checked before the run exists: an input the graph does not declare never starts a run.
+  if(runInput!==undefined&&!pipeline.graph)throw new Error('실행 입력은 상태 그래프 파이프라인만 받습니다.');
+  if(pipeline.graph)runInput=require('./pipeline-state-graph').runInput(pipeline.graph,runInput);
   const runId = crypto.randomUUID();
   const record = {
     runId,
@@ -316,6 +327,7 @@ function start(pipelineId, projectIdOverride) {
     startedAt: new Date().toISOString(),
     status: 'running',
     steps: pipeline.graph?[]:pipeline.steps.map((s) => ({ name: s.name, type: s.type, status: 'pending' })),
+    ...(runInput&&Object.keys(runInput).length?{runInput}:{}),
   };
   const activeRun = { record, cancelled: false, abort: new AbortController() };
   active.set(runId, activeRun);

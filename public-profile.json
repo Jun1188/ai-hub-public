@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "variant": "public-lite",
-  "upstreamVersion": "1.32.61",
-  "version": "1.32.61-public.1",
+  "upstreamVersion": "1.32.70",
+  "version": "1.32.70-public.1",
   "dataDirectoryName": "ai-hub-public-lite",
   "networkDefault": "disabled",
   "automaticSync": false,
@@ -114,6 +114,7 @@
     "src/core/paths.js",
     "src/core/repository-skills.js",
     "src/core/repository-update.js",
+    "src/core/rsi/hub-operations.js",
     "src/core/shared-agent-context.js",
     "src/core/shared-repo-memory.js",
     "ui/index.html",

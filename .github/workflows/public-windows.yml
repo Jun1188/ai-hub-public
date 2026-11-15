@@ -26,6 +26,20 @@ jobs:
           npm run test:public
           node scripts/test-herdr-adapter.js
           node scripts/test-todo-done-view.js
+          node scripts/test-herdr-sync.js
+          node scripts/test-debugging.js
+          node scripts/test-pipeline-limits.js
+          node scripts/test-resource-hub.js
+          node scripts/test-ui-bridge.js
+          node scripts/test-creation-visual.js
+          node scripts/test-creation-providers.js
+          node scripts/test-activity.js
+          node scripts/test-game-pipeline.js
+          node scripts/test-native-sync-return.js
+          node scripts/test-rsi-module-evolve.js
+          node scripts/test-skill-eval.js
+          node scripts/test-update-policy.js
+          node scripts/test-wheel-scan.js
       - name: Fetch and verify pinned supplier inputs
         shell: pwsh
         run: ./scripts/Get-PublicReleaseInputs.ps1 -DownloadRoot "$env:RUNNER_TEMP/public-inputs"

@@ -162,13 +162,15 @@ function createHubServer() {
       title: 'Run a build pipeline',
       description:
         'Start a build pipeline by id and return its runId immediately. ' +
-        'Poll progress with devpipeline_status. Long builds keep running after this call returns.',
+        'Poll progress with devpipeline_status. Long builds keep running after this call returns. ' +
+        '`source_proposal_id` starts an RSI L1 run from one approved improvement proposal; only a pipeline that declares that input accepts it.',
       inputSchema: {
         pipeline_id: z.string(),
         project_id: z.string().optional(),
+        source_proposal_id: z.string().max(80).optional(),
       },
     },
-    async (args) => text(require('../core/pipeline').start(args.pipeline_id, args.project_id))
+    async (args) => text(require('../core/pipeline').start(args.pipeline_id, args.project_id, args.source_proposal_id ? { sourceProposalId: args.source_proposal_id } : undefined))
   );
 
   server.registerTool(

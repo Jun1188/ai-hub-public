@@ -6,7 +6,7 @@ function register(ctx){
  ctx.handle('studio:fetchPage',url=>require('../../src/core/creation-page-import').load(url));
  ctx.handle('studio:list',()=>store().list());
  ctx.handle('studio:read',id=>store().read(id));
- ctx.handle('studio:create',(name,project)=>store().create(name,project));
+ ctx.handle('studio:create',(name,project,kind)=>store().create(name,project,kind));
  ctx.handle('studio:save',input=>store().save(input));
  ctx.handle('studio:dismiss',(id,proposalId)=>store().dismiss(id,proposalId));
  ctx.handle('studio:aiStart',input=>assistant().start(input));
@@ -24,11 +24,21 @@ function register(ctx){
   return kind==='image'?{name:path.basename(file),src:'data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+data.toString('base64')}:{name:path.basename(file),ext,text:data.toString('utf8').replace(/^\uFEFF/,'')};
  });
  ctx.handle('studio:export',async input=>{
-  if(!['json','html'].includes(input.kind)||typeof input.text!=='string'||Buffer.byteLength(input.text)>8*1024*1024)throw Error('내보낼 문서를 확인하세요.');
-  const r=await require('electron').dialog.showSaveDialog(ctx.window(),{title:'제작 문서 내보내기',defaultPath:'design.'+input.kind,filters:[{name:input.kind,extensions:[input.kind]}]});
+  // json·html·tmj는 글자, png는 base64 PNG. tmj는 팔레트 PNG(paletteBase64)를 같은 폴더의 <이름>.palette.png로 함께 쓴다.
+  if(!['json','html','tmj','png'].includes(input.kind)||typeof input.text!=='string'||Buffer.byteLength(input.text)>16*1024*1024)throw Error('내보낼 문서를 확인하세요.');
+  const png=b64=>{const data=Buffer.from(String(b64||''),'base64');if(data.length<8||data.length>12*1024*1024||!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('PNG 이미지를 만들지 못했습니다.');return data;};
+  const body=input.kind==='png'?png(input.text):null,palette=input.kind==='tmj'?png(input.paletteBase64):null;
+  if(input.kind==='tmj'&&!input.text.includes('"__CREATION_PALETTE_IMAGE__"'))throw Error('Tiled 맵 형식을 확인하세요.');
+  const stem=String(input.name||'design').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().slice(0,80)||'design';
+  const r=await require('electron').dialog.showSaveDialog(ctx.window(),{title:'제작 문서 내보내기',defaultPath:stem+'.'+input.kind,filters:[{name:input.kind,extensions:[input.kind]}]});
   if(r.canceled)return{cancelled:true};
   require('./device-key-delivery').assertFrame();
-  await fs.writeFile(r.filePath,input.text,'utf8');return{saved:true};
+  if(input.kind==='tmj'){
+   const image=path.basename(r.filePath).replace(/\.[^.]*$/,'')+'.palette.png';
+   await fs.writeFile(path.join(path.dirname(r.filePath),image),palette);
+   await fs.writeFile(r.filePath,input.text.replace('"__CREATION_PALETTE_IMAGE__"',JSON.stringify(image)),'utf8');return{saved:true,files:[r.filePath,image]};
+  }
+  await fs.writeFile(r.filePath,body||input.text,body?undefined:'utf8');return{saved:true};
  });
  ctx.handle('studio:figma',input=>{
   const u=new URL(input);

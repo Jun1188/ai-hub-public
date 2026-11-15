@@ -1,0 +1,24 @@
+/* 리소스 허브: 분류 카드 격자(Herdr처럼 한눈에 보는 현황), 분류 작업 공간, 자산 목록 */
+.rh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.rh-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 12px; border: 1px solid var(--border, #3333); border-radius: 8px; background: var(--card, transparent); cursor: pointer; min-height: 120px; }
+.rh-card:hover, .rh-card:focus-visible { border-color: var(--accent, #4a8cff); }
+.rh-card.active { border-color: var(--accent, #4a8cff); box-shadow: 0 0 0 1px var(--accent, #4a8cff) inset; }
+.rh-tools { display: flex; flex-wrap: wrap; gap: 4px; }
+.rh-chip { font-size: 11px; padding: 2px 6px; border-radius: 10px; border: 1px solid currentColor; opacity: .85; }
+.rh-running, .rh-configured { color: #2e9d58; }
+.rh-stopped, .rh-none { color: #c98a14; }
+.rh-not-installed, .rh-unknown { color: #c0453d; }
+.rh-available { color: inherit; opacity: .6; }
+.rh-count { font-weight: 600; }
+.rh-assets { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow: auto; margin: 6px 0; }
+.rh-asset { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rh-asset .link { background: none; border: 0; padding: 0; color: var(--accent, #4a8cff); cursor: pointer; text-decoration: underline; }
+.rh-media { max-width: 100%; max-height: 360px; display: block; margin-top: 6px; }
+#rh-workspace textarea { width: 100%; box-sizing: border-box; }
+@media (max-width: 640px) { .rh-grid { grid-template-columns: 1fr; } }
+/* 실제 화면 확인(1.32.69): 기본 .row에서 입력칸이 폭을 다 가져가 라벨·버튼 글자가 세로로 쪼개졌다. 허브 안에서는 라벨·버튼을 줄이지 않고 줄바꿈한다. */
+#cs-pane-hub .row { flex-wrap: wrap; }
+#cs-pane-hub .row > button, #cs-pane-hub .row > label, #cs-pane-hub .row > strong { flex: 0 0 auto; white-space: nowrap; }
+#cs-pane-hub .row > input, #cs-pane-hub .row > select { flex: 1 1 160px; min-width: 0; width: auto; }
+#cs-pane-hub .row > input[type=number] { flex: 0 0 90px; }
+#rh-combine .row > strong { min-width: 8em; }

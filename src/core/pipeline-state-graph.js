@@ -1,6 +1,7 @@
 'use strict';
 const crypto=require('crypto'),safety=require('./prompt-safety');
 const TYPES=['shell','msbuild','unity-batch','uat','ai','mcp-tool','source-index','finetune-gen','llama-chat','comfy-workflow','api-request','delay','offload','hub-tool','herdr-agent'];
+const OUTPUT_LIMIT=12000; // UTF-16 code units of a step's output kept in state as last.output
 const OPS=['eq','ne','gt','gte','lt','lte','contains','exists'];
 const forbidden=new Set(['__proto__','prototype','constructor','apiKey','authToken','controlToken','password','secret']);
 function clean(value,limit=65536){
@@ -29,6 +30,8 @@ function validate(input){
  if(/\b[a-z]:[\\/]/i.test(JSON.stringify(g)))throw Error('공유 그래프에는 기기 절대경로 대신 실행 시 변수를 사용하세요.');if(g.version!==1||!Array.isArray(g.nodes)||!g.nodes.length||g.nodes.length>64)throw Error('Graph version 1 / 1–64개 노드가 필요합니다.');
  g.initialState=clean(g.initialState??{});if(!object(g.initialState))throw Error('초기 상태는 JSON 객체여야 합니다.');
  g.maxTransitions=g.maxTransitions??32;g.maxVisits=g.maxVisits??8;
+ // Inputs a caller may pass when starting a run. Everything else in the state is fixed by the saved graph.
+ if(g.runInputs!==undefined&&(!Array.isArray(g.runInputs)||g.runInputs.some(k=>!RUN_INPUTS[k])||new Set(g.runInputs).size!==g.runInputs.length))throw Error('실행 입력으로 선언할 수 있는 키: '+Object.keys(RUN_INPUTS).join(', '));
  if(!Number.isInteger(g.maxTransitions)||g.maxTransitions<1||g.maxTransitions>128||!Number.isInteger(g.maxVisits)||g.maxVisits<1||g.maxVisits>32)throw Error('전이 1–128회, 노드 방문 1–32회 상한을 지정하세요.');
  const ids=new Set();
  for(const n of g.nodes){
@@ -69,6 +72,13 @@ function validate(input){
  if(ending.size!==ids.size)throw Error('모든 노드에 종료 노드로 향하는 경로가 필요합니다.');
  return g;
 }
+const RUN_INPUTS={sourceProposalId:/^[\w.:-]{1,80}$/};
+function runInput(g,input){
+ if(input===undefined||input===null)return{};
+ if(!object(input))throw Error('실행 입력은 객체여야 합니다.');
+ for(const[k,v]of Object.entries(input))if(!(g.runInputs||[]).includes(k)||typeof v!=='string'||!RUN_INPUTS[k].test(v))throw Error('이 파이프라인이 받지 않는 실행 입력입니다: '+k);
+ return{...input};
+}
 const fingerprint=g=>crypto.createHash('sha256').update(JSON.stringify(validate(g))).digest('hex');
 async function execute(input,io={}){
  const g=validate(input),sha=fingerprint(g),saved=io.checkpoint;
@@ -77,6 +87,7 @@ async function execute(input,io={}){
  if(!object(state.data)||!object(state.visits)||!Number.isInteger(state.transitions)||state.transitions<0||state.transitions>g.maxTransitions)throw Error('중단점 상태를 확인하세요.');
  for(const [id,count] of Object.entries(state.visits))if(!g.nodes.some(n=>n.id===id)||!Number.isInteger(count)||count<0||count>g.maxVisits)throw Error('중단점 반복 횟수를 확인하세요.');
  if(io.stateOverride!==undefined)state.data=clean(io.stateOverride);
+ if(!saved)Object.assign(state.data,runInput(g,io.runInput));
  if(!object(state.data))throw Error('재개 상태는 객체여야 합니다.');
  const trace=[];
  while(state.cursor){
@@ -95,10 +106,11 @@ async function execute(input,io={}){
   }
   if(n.kind==='step'){
    if(!io.executeStep)throw Error('실행 단계 처리기가 없습니다.');
-   const r=await io.executeStep(n,state.data,state.transitions-1);exitCode=r.exitCode;output=String(r.output||'').slice(-12000);
+   const r=await io.executeStep(n,state.data,state.transitions-1);exitCode=r.exitCode;const raw=String(r.output||'');output=require('./text-tail').keepTail(raw,OUTPUT_LIMIT).text;
+   const omitted=Math.max(Number.isInteger(r.outputTotal)?r.outputTotal:0,raw.length)-output.length;
    if(io.shouldStop?.())status='cancelled';
    else if(exitCode!==0){status='failed';next=n.onError||null;}
-   state.data.last={nodeId:n.id,exitCode,status,output,...(r.data!==undefined?{data:clean(r.data)}:{})};clean(state.data);
+   state.data.last={nodeId:n.id,exitCode,status,output,...(omitted>0?{outputOmitted:omitted}:{}),...(r.data!==undefined?{data:clean(r.data)}:{})};clean(state.data);
   }
   if(n.kind==='end')next=null;
   if(n.kind==='review')status='paused';
@@ -112,4 +124,4 @@ async function execute(input,io={}){
 async function simulate(graph,mockResults={}){
  return execute(graph,{executeStep:async n=>mockResults[n.id]||{exitCode:0,output:'[simulation: no commands/models/MCP were called]',...(n.step.type==='api-request'?{data:{httpStatus:200,body:{id:'simulated-job',status:'done'}}}:{}),...(n.step.type==='hub-tool'?{data:{simulated:true,ok:true,decision:'KEEP_BASE',status:'insufficient-data',added:0,recommended:0,score:1,briefPath:'simulated-brief.md',fingerprint:'simulated',newPairs:0}}:{})}});
 }
-module.exports={validate,execute,simulate,fingerprint,read,clean,TYPES,OPS,destinations};
+module.exports={OUTPUT_LIMIT,validate,execute,simulate,fingerprint,read,clean,TYPES,OPS,destinations,runInput};

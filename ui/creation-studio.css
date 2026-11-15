@@ -10,5 +10,17 @@
 .cs-frame{width:100%;height:650px;border:1px solid #545c5a}.cs-skill{padding:12px 0;border-bottom:1px solid #414744}.cs-skill h3{margin:0 0 4px}.cs-skill button{margin-top:8px}
 .cs-gallery{display:flex;gap:12px;flex-wrap:wrap}.cs-gallery figure{width:220px;margin:0}.cs-gallery img{max-width:220px;max-height:240px;object-fit:contain}.cs-gallery figcaption{overflow-wrap:anywhere}
 .cs-resource-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:16px}.cs-resource-grid textarea{width:100%;box-sizing:border-box}.cs-steps{display:flex;gap:10px;flex-wrap:wrap;color:#bcc9c1}.cs-steps span{border:1px solid #526157;padding:6px 10px}
+/* 맵·노드 시각 편집기(creation-visual.js). 문서 종류에 따라 웹 전용·시각 전용 도구를 숨긴다. */
+#cs-pane-web[data-doc-kind=map] .cs-web-only,#cs-pane-web[data-doc-kind=graph] .cs-web-only,#cs-pane-web:not([data-doc-kind=map]) .cs-map-only,#cs-pane-web:not([data-doc-kind=map]):not([data-doc-kind=graph]) .cs-visual-only{display:none!important}
+.cv[hidden]{display:none!important}.cv-tools{gap:10px}.cv-tools label{display:inline-flex;gap:6px;align-items:center;margin:0}.cv-tools input[type=color]{width:34px;height:28px;padding:0}.cv-tools input{width:auto}
+.cv-group{display:inline-flex;gap:4px;flex-wrap:wrap}.cv-group button[aria-checked=true]{border-color:var(--studio-accent);color:var(--studio-accent);box-shadow:inset 0 -2px 0 var(--studio-accent)}
+.cv-swatch{display:inline-flex;align-items:center;gap:6px}.cv-swatch span{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #0006}
+.cv-main{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:12px}.cv-stage{border:1px solid #545c5a;min-height:420px;max-height:650px;overflow:auto;background:#121514;touch-action:none;outline:none}.cv-stage:focus-visible{border-color:var(--studio-accent)}
+.cv-stage svg{display:block;user-select:none}.cv-stage svg.cv-tool-paint{cursor:crosshair}.cv-node,.cv-area,.cv-object,.cv-edge{cursor:pointer}.cv-grid{pointer-events:none}[data-port=out]{cursor:crosshair}
+.cv-ghost{fill:#86b5a533;stroke:#86b5a5;stroke-width:2;stroke-dasharray:5 4;pointer-events:none}
+.cv-inspector{border:1px solid #545c5a;padding:10px;max-height:650px;overflow:auto;font-size:13px}.cv-inspector h3{font-size:14px;margin:0 0 8px;overflow-wrap:anywhere}.cv-inspector label{display:block;margin:6px 0}.cv-inspector input:not([type=checkbox]),.cv-inspector select,.cv-inspector textarea{width:100%;box-sizing:border-box}.cv-inspector input[type=color]{height:30px;padding:2px}.cv-inspector .row{display:flex;gap:6px;align-items:center}.cv-inspector .row input{width:auto}.cv-inspector button{margin:8px 6px 0 0}
+.cv-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.cv-source{margin-top:10px}.cv-json{width:100%;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:12px}.cv-json-error{min-height:18px}
+@media(max-width:900px){.cv-main{grid-template-columns:1fr}}
 @media(max-width:1200px){.cs-layout{grid-template-columns:minmax(0,1fr)}.cs-sidebar{max-height:none}.cs-resource-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#tab-creation *{scroll-behavior:auto}}

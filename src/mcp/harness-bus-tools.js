@@ -52,6 +52,24 @@ function register(server) {
     inputSchema: { id: z.string().min(3).max(80), timeoutSec: z.number().int().min(30).max(1800).optional() },
   }, async (a) => text(await bus.dispatch(a.id, { timeoutSec: a.timeoutSec ?? 600 })));
 
+  // 우편함 ↔ Herdr: 정본은 우편함이고, 여기서는 받는 하네스의 실행 중인 Herdr 에이전트에 한 번 전달하고 상태를 맞춘다.
+  const sync = () => require('../core/harness-bridge/herdr-sync');
+  server.registerTool('bus_herdr_route', {
+    title: 'Bind a harness to its running Herdr agent',
+    description: 'Bind (or with `remove`, unbind) a harness to one running Herdr agent on this PC so its inbox messages can be delivered there; with no harness, list the bindings. The agent kind must match the harness. A replaced pane makes the binding stale until it is bound again.',
+    inputSchema: { harness: who.optional(), session: z.string().optional(), agent: z.string().optional(), workSession: z.string().max(16).optional(), remove: z.boolean().optional() },
+  }, async (a) => text(!a.harness ? await sync().routes() : a.remove ? await sync().unbind(a.harness) : await sync().bind(a)));
+  server.registerTool('bus_herdr_deliver', {
+    title: 'Deliver one inbox message to the bound Herdr agent',
+    description: 'Type one queued inbox message into the bound Herdr agent of the receiver, once, as an explicitly user-authorized action. The agent answers through its own bus_send (kind result, replyTo); if it does not, the Hub returns an unverified screen excerpt to the sender as a notify. Nothing is typed into an agent that is busy, blocked, or showing a trust, sign-in, first-run or update screen (`waiting`). Calling again never sends twice: it reconciles. `outcome-unknown` means delivered but completion not observed — check the session, do not resend. `retry` applies only to a delivery the CLI refused before any input.',
+    inputSchema: { id: z.string().min(3).max(80), confirmed: z.literal(true), timeoutMs: z.number().int().min(1000).max(1800000).optional(), retry: z.boolean().optional(), wait: z.boolean().optional() },
+  }, async (a) => text(await sync().deliver(a.id, { timeoutMs: a.timeoutMs, retry: a.retry, wait: a.wait })));
+  server.registerTool('bus_herdr_status', {
+    title: 'Herdr delivery state of one message',
+    description: 'Reconcile and read the Herdr delivery state of a message (waiting, delivering, delivered, answered, completed, blocked, outcome-unknown, failed, cancelled). Never resends. `cancel` only stops a delivery that has not been typed yet; the Hub cannot stop an agent.',
+    inputSchema: { id: z.string().min(3).max(80), cancel: z.boolean().optional() },
+  }, async (a) => text(a.cancel ? await sync().cancel(a.id) : await sync().status(a.id)));
+
   server.registerTool('bus_stats', {
     title: 'Harness bus delivery statistics',
     description: 'Counts of sends/dispatches/answers/failures per receiver, per harness (`byHarness`: sent, received, dispatched, answered, failed), median answer time and open circuits.',

@@ -73,7 +73,7 @@ function l1Graph({ scope = 'skills/development', worker = 'codex', judgeWorker =
       { id: 'keepDom', kind: 'step', step: hub('rsi.keep', { kind: 'dom' }), next: 'probe' },
     ];
   return {
-    version: 1, entry: 'base', maxTransitions: 24, maxVisits: 2,
+    version: 1, entry: 'base', maxTransitions: 24, maxVisits: 2, runInputs: ['sourceProposalId'],
     initialState: { scope, judgeWorker: order ? order.join('>') : judgeWorker || '' },
     nodes: [
       { id: 'base', kind: 'step', step: hub('rsi.base', { scope }), next: 'keepBrief', onError: 'end' },
@@ -131,15 +131,40 @@ const LOOPS = [
   { id: 'rsi-l3-meta', name: 'RSI L3 · 메타 자가개선 (연구 제안 → 검토 → 승인)', build: l3Graph },
 ];
 
-/** 세 루프를 파이프라인으로 저장한다. 이미 있으면 그래프만 최신 정의로 바꾼다(실행 기록은 그대로). */
-function install({ confirmed, options = {} } = {}, deps = {}) {
+/** 저장된 그래프가 새 정의와 다를 때, 그 그래프에서 검토 대기로 멈춘 실행들. 그래프를 바꾸면 이 실행들은 재개할 수 없게 된다. */
+function pausedOn(pipeline, prev) {
+  const graph = require('../pipeline-state-graph');
+  const sha = graph.fingerprint(JSON.parse(JSON.stringify(prev.graph)));
+  return pipeline.history(prev.id).filter((r) => r.status === 'paused' && r.graphCheckpoint && r.graphCheckpoint.graphSha === sha).map((r) => r.runId);
+}
+
+/**
+ * 세 루프를 파이프라인으로 저장한다. Hub 업데이트는 저장된 그래프를 건드리지 않는다 — 그래프는 이 설치를 부를 때만 바뀐다.
+ * 그래프가 달라지는데 그 그래프에서 멈춘 실행이 있으면 그 루프는 바꾸지 않고 `kept`로 돌려준다(먼저 재개해 끝내거나, replacePaused: true로 명시).
+ * 바꿀 때는 이전 그래프를 rsi/graph-snapshots에 남긴다. 실행 기록은 지우지 않는다.
+ */
+function install({ confirmed, options = {}, replacePaused = false } = {}, deps = {}) {
   if (confirmed !== true) throw new Error('RSI 루프 설치는 사용자 확인이 필요합니다(confirmed: true)');
-  const pipeline = deps.pipeline || require('../pipeline');
+  const pipeline = deps.pipeline || require('../pipeline'), graph = require('../pipeline-state-graph');
   const existing = new Map(pipeline.list().map((p) => [p.id, p]));
   return LOOPS.map((l) => {
-    const prev = existing.get(l.id);
-    const saved = pipeline.save({ ...(prev || {}), id: l.id, name: l.name, graph: l.build(options[l.id] || {}), auto: { enabled: false } });
-    return { id: saved.id, name: saved.name, updated: !!prev };
+    const prev = existing.get(l.id), next = l.build(options[l.id] || {});
+    const changed = Boolean(prev?.graph) && graph.fingerprint(JSON.parse(JSON.stringify(prev.graph))) !== graph.fingerprint(JSON.parse(JSON.stringify(next)));
+    const paused = changed ? pausedOn(pipeline, prev) : [];
+    if (paused.length && replacePaused !== true) {
+      return { id: l.id, name: l.name, updated: false, kept: true, pausedRuns: paused,
+        message: `검토 대기로 멈춘 실행 ${paused.length}개가 지금 그래프에 묶여 있어 바꾸지 않았습니다. 먼저 재개해 끝내세요. 그래도 바꾸면 그 실행은 재개할 수 없습니다.` };
+    }
+    let snapshot = null;
+    if (changed) {
+      const sha = graph.fingerprint(JSON.parse(JSON.stringify(prev.graph)));
+      const file = require('path').join(deps.dataDir || require('../paths').hubDataDir(), 'rsi', 'graph-snapshots', `${l.id}-${sha.slice(0, 16)}.json`);
+      require('fs').mkdirSync(require('path').dirname(file), { recursive: true });
+      require('fs').writeFileSync(file, JSON.stringify({ id: l.id, graphSha: sha, savedAt: new Date().toISOString(), graph: prev.graph }, null, 1));
+      snapshot = require('path').basename(file);
+    }
+    const saved = pipeline.save({ ...(prev || {}), id: l.id, name: l.name, graph: next, auto: { enabled: false } });
+    return { id: saved.id, name: saved.name, updated: !!prev, changed, ...(snapshot ? { snapshot } : {}), ...(paused.length ? { noLongerResumable: paused } : {}) };
   });
 }
 
@@ -147,4 +172,4 @@ function definitions(options = {}) {
   return LOOPS.map((l) => ({ id: l.id, name: l.name, graph: l.build(options[l.id] || {}) }));
 }
 
-module.exports = { install, definitions, l1Graph, l2Graph, l3Graph, LOOPS, PROPOSAL_SCHEMA, proposer, cloudFirstJudgeOrder };
+module.exports = { install, pausedOn, definitions, l1Graph, l2Graph, l3Graph, LOOPS, PROPOSAL_SCHEMA, proposer, cloudFirstJudgeOrder };

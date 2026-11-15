@@ -30,6 +30,7 @@ const DOMAINS = [
   require('./media-generation'),
   require('./creation-studio'),
   require('./creation-resources'),
+  require('./resource-hub'),
   require('./herdr'),
   require('./aider-studio'),
   require('./activity'),

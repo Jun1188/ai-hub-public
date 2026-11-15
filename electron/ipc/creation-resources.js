@@ -5,7 +5,7 @@ function register(ctx){
  ctx.handle('studio:resourceRun',async input=>{
   if(requesting||[...jobs.values()].some(j=>j.state==='running'))throw Error('이전 리소스 작업이 진행 중입니다.');
   requesting=true;try{
-  if(!['gpt-image','antigravity-image'].includes(input.provider)||typeof input.server!=='string'||typeof input.tool!=='string')throw Error('연결된 이미지 공급자를 선택하세요.');
+  if(!['gpt-image','antigravity-image','voicebox'].includes(input.provider)||typeof input.server!=='string'||typeof input.tool!=='string')throw Error('연결된 리소스 공급자를 선택하세요.');
   const args=require('../../src/core/creation-document').clone(input.args);
   require('../../src/core/prompt-safety').assertExternal(JSON.stringify(args));
   const downstream=require('../../src/core/downstream');

@@ -14,15 +14,48 @@
   e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(at+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;
   buttons[next].focus();buttons[next].click();
  });
- $('cr-refresh').addEventListener('click',action(async()=>{
-  const servers=await call(window.hub.downstreamList);
+ // voicebox 앱이 이 PC에서 여는 MCP(Streamable HTTP). 앱이 꺼져 있으면 연결이 실패하고 상태 줄에 그렇게 보인다.
+ const VOICEBOX={name:'voicebox',spec:{type:'http',url:'http://127.0.0.1:17493/mcp/',enabled:true},tool:'voicebox.speak',args:{text:'안녕하세요. 게임 내레이션 예시입니다.'}};
+ async function loadServers(){
+  const servers=await call(window.hub.dsList);
   $('cr-server').innerHTML='<option value="">연결된 MCP 서버 선택</option>'+servers.map(s=>'<option value="'+esc(s.name)+'">'+esc(s.name)+(s.connected?' · 연결됨':' · 연결 필요')+'</option>').join('');
- }));
- $('cr-server').addEventListener('change',action(async()=>{
-  if(!$('cr-server').value)return;const tools=await call(window.hub.downstreamTools,$('cr-server').value);
-  $('cr-tool').innerHTML='<option value="">이미지 제작 도구 선택</option>'+tools.map(t=>'<option value="'+esc(t.name)+'">'+esc(t.name)+'</option>').join('');
+  return servers;
+ }
+ async function loadTools(server,prefer){
+  const tools=await call(window.hub.dsTools,server);
+  $('cr-tool').innerHTML='<option value="">제작 도구 선택</option>'+tools.map(t=>'<option value="'+esc(t.name)+'">'+esc(t.name)+'</option>').join('');
   $('cr-schema').textContent=JSON.stringify(tools.map(t=>({name:t.name,inputSchema:t.inputSchema})),null,2);
- }));
+  if(prefer&&tools.some(t=>t.name===prefer))$('cr-tool').value=prefer;
+  return tools;
+ }
+ let providerAction=null;
+ function providerState(text,label,fn){
+  $('cr-provider-status').textContent=text;providerAction=fn||null;
+  $('cr-provider-action').hidden=!fn;$('cr-provider-action').textContent=label||'';
+ }
+ async function providerChanged(){
+  const provider=$('cr-provider').value;
+  $('cr-mcp-fields').hidden=provider==='comfyui';
+  if(provider==='comfyui'){
+   const comfy=(await call(window.hub.localStatus)).comfy||{};
+   if(!comfy.installed)return providerState('ComfyUI가 이 PC에 설치되어 있지 않습니다. 로컬 런타임 화면에서 설치할 수 있습니다.','로컬 런타임 열기',()=>hubGo('delegate','local-runtime-status'));
+   if(!comfy.running)return providerState('ComfyUI '+(comfy.version||'')+' 설치됨 · 서버 꺼짐 ('+(comfy.url||'')+')','ComfyUI 서버 시작',async()=>{providerState('ComfyUI 서버를 시작하는 중…');await call(window.hub.localStartComfy);await providerChanged();});
+   providerState('ComfyUI '+(comfy.version||'')+' 실행 중 · 아래 ComfyUI 카드에서 API 워크플로를 실행하세요.','ComfyUI 카드로 이동',()=>{$('cr-comfy-card').scrollIntoView({block:'nearest'});$('cr-comfy-workflow').focus();});
+   return;
+  }
+  if(provider!=='voicebox')return providerState('');
+  const servers=await loadServers(),row=servers.find(s=>s.name===VOICEBOX.name);
+  if(!row)return providerState('voicebox MCP가 Hub에 등록되어 있지 않습니다. voicebox 앱을 켠 뒤 등록하세요.','voicebox MCP 등록',async()=>{await call(window.hub.dsAdd,VOICEBOX.name,VOICEBOX.spec);await call(window.hub.dsConnect,VOICEBOX.name);await providerChanged();});
+  if(!row.connected)return providerState('voicebox MCP 등록됨 · 연결 안 됨. voicebox 앱이 켜져 있어야 연결됩니다.','voicebox 연결',async()=>{await call(window.hub.dsConnect,VOICEBOX.name);await providerChanged();});
+  $('cr-server').value=VOICEBOX.name;await loadTools(VOICEBOX.name,VOICEBOX.tool);
+  if(/"prompt"/.test($('cr-args').value))$('cr-args').value=JSON.stringify(VOICEBOX.args,null,2);
+  providerState('voicebox 연결됨 · voicebox.speak는 이 PC 스피커로 재생하고 voicebox의 Captures/History에 저장합니다.');
+ }
+ $('cr-provider').addEventListener('change',action(providerChanged));
+ $('cr-provider-action').addEventListener('click',action(async()=>{if(providerAction)await providerAction();}));
+ document.querySelector('[data-creation-pane="images"]').addEventListener('click',()=>{if(['comfyui','voicebox'].includes($('cr-provider').value))action(providerChanged)();});
+ $('cr-refresh').addEventListener('click',action(loadServers));
+ $('cr-server').addEventListener('change',action(async()=>{if($('cr-server').value)await loadTools($('cr-server').value);}));
  $('cr-run').addEventListener('click',action(async()=>{
   if(job)throw Error('이전 제작 요청이 진행 중입니다.');
   const r=await call(window.hub.studioResourceRun,{provider:$('cr-provider').value,server:$('cr-server').value,tool:$('cr-tool').value,args:JSON.parse($('cr-args').value)});
@@ -36,7 +69,11 @@
    button.addEventListener('click',action(async()=>{await window.creationStudio.open();window.creationStudio.insertImage(src,'제작한 이미지');document.querySelector('[data-creation-pane="web"]').click();}));
    figure.append(img,button);$('cr-gallery').append(figure);
   }
-  $('cr-output').textContent=(result.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').slice(0,16000)||'이미지 제작 완료. 파일 경로를 반환하는 공급자는 파일로 가져오기를 사용하세요.';
+  for(const c of result.content||[])if(c.type==='audio'&&/^audio\/(wav|x-wav|mpeg|ogg|webm|flac)$/.test(c.mimeType)&&typeof c.data==='string'&&/^[a-z0-9+/=]+$/i.test(c.data)){
+   const figure=document.createElement('figure'),audio=document.createElement('audio');audio.controls=true;audio.src='data:'+c.mimeType+';base64,'+c.data;figure.append(audio);$('cr-gallery').append(figure);
+  }
+  const structured=result.structuredContent?JSON.stringify(result.structuredContent,null,2):'';
+  $('cr-output').textContent=((result.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n')||structured).slice(0,16000)||'제작 완료. 파일 경로를 반환하는 공급자는 파일로 가져오기를 사용하세요.';
  }
  setInterval(async()=>{
   if(!job||polling)return;polling=true;
@@ -75,4 +112,5 @@
   $('cr-skills').querySelectorAll('[data-cs-node]').forEach(b=>b.addEventListener('click',()=>{window.gamePipeline.addSkill(b.dataset.csNode);hubGo('pipelines','pg-workspace');}));
  }));
  $('cr-game-pipeline').addEventListener('click',()=>hubGo('pipelines','game-pipeline-controls'));
+ $('cr-resource-pipeline').addEventListener('click',()=>hubGo('pipelines','game-pipeline-controls'));
 })();

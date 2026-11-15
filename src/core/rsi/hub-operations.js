@@ -19,7 +19,7 @@ async function writeRun(runId, name, value, deps) { await writeAtomic(path.join(
 
 function repoRoot(deps) {
   const root = (deps.sharedRepo || require('../shared-repo-memory')).repoRoot();
-  if (!root) throw new Error('공유 저장소(codex-shared-context) 위치를 찾지 못했습니다 — 설정의 sharedContext.repoPath');
+  if (!root) throw new Error('공유 저장소 위치를 찾지 못했습니다 — 설정의 sharedContext.repoPath');
   return root;
 }
 
@@ -219,19 +219,30 @@ function operations(deps = {}) {
     } },
     'rsi.base': { description: 'L1 기준 하네스를 읽고 제안자용 brief를 만든다', fn: async (a, ctx) => {
       const scope = a.scope || 'skills/development';
+      // 실행을 시작할 때 고른 제안. 승인된 것만 받고, 아니면 제안자를 부르기 전에 이 단계에서 실패한다.
+      let source = null;
+      if (ctx.state.sourceProposalId) {
+        source = (await research().list({ state: 'approved' }, deps)).find((p) => p.id === ctx.state.sourceProposalId);
+        if (!source) return { ok: false, error: `출발 제안 ${ctx.state.sourceProposalId}이(가) 승인된 제안 목록에 없습니다.` };
+      }
       const tree = await scopedTree(scope, deps);
       const lessons = await require('./experience-library').lessons(domainOf(scope), { limit: 10 }, deps);
       const base = await det().evaluate({ kind: 'harness-tree', label: `base:${scope}`, tree }, deps);
       let body = '';
       for (const [rel, text] of Object.entries(tree)) { if (body.length > MAX_BRIEF_CHARS) break; body += `\n\n### ${rel}\n\`\`\`\n${text.slice(0, 12000)}\n\`\`\``; }
-      const brief = [`# 기준 하네스: ${scope}`, '', '## 허용 경로(표면)', ...surface().COMPONENTS.map((c) => `- ${c.id}: ${c.label}`), `- 범위 접두사: ${scope}/`, '',
+      const brief = [`# 기준 하네스: ${scope}`, '',
+        ...(source ? ['## 이번 실행의 출발 제안 (사람 승인 — 이 제안을 먼저 다루고 blueprint.provenance에 ID를 적는다)',
+          `- [${source.id}] ${source.title}: ${String(source.hypothesis || '').slice(0, 600)}`,
+          ...(source.targets || []).slice(0, 8).map((t) => `  - 대상: ${t}`), ''] : []),
+        '## 허용 경로(표면)', ...surface().COMPONENTS.map((c) => `- ${c.id}: ${c.label}`), `- 범위 접두사: ${scope}/`, '',
         `## 기준 결정적 평가: ${base.score} (실패 ${base.checks.filter((c) => !c.pass).map((c) => c.id).join(', ') || '없음'})`, '',
         '## 앞선 교훈', ...(lessons.length ? lessons.map((l) => `- ${l.cue}: ${l.lesson}`) : ['- 없음']), '',
         '## 승인된 연구 가설 (L3, 사람 승인 — 쓰면 blueprint.provenance에 ID)', ...(await approvedHypotheses(scope)), '', '## 파일', body].join('\n');
       const dir = runDir(ctx.runId, deps);
       await writeRun(ctx.runId, 'base.json', { scope, tree, eval: { det: detOf(base) } }, deps);
       await writeRun(ctx.runId, 'brief.md', require('../secret-scrub').scrub(brief), deps);
-      return { ok: true, briefPath: path.join(dir, 'brief.md'), fingerprint: base.fingerprint, files: Object.keys(tree).length, score: base.score };
+      if (source) await writeRun(ctx.runId, 'source.json', { proposalId: source.id, title: source.title, origin: source.origin || null, targets: source.targets || [], approvedAt: source.decision?.at || null, runId: ctx.runId, at: new Date().toISOString() }, deps);
+      return { ok: true, briefPath: path.join(dir, 'brief.md'), fingerprint: base.fingerprint, files: Object.keys(tree).length, score: base.score, ...(source ? { sourceProposalId: source.id } : {}) };
     } },
     'rsi.keep': { description: 'L1 제안 결과의 후보 패치를 실행 폴더에 두고 상태에는 ID만 남긴다', fn: async (a, ctx) => {
       const kind = a.kind === 'dom' ? 'dom' : 'inv';
@@ -378,7 +389,20 @@ function registerAll(deps = {}) {
     { producer: () => `${require('../governor/governor').RULES_VERSION}/${require('../governor/governor-eval').EVAL_VERSION}` }); // 결정 규칙과 판정 규칙
   research.registerSource('multiagent-society', () => require('../multiagent/society').proposals(deps));
   research.registerSource('knowledge-metrics', async () => require('./metric-proposals').proposals(await require('../knowledge-metrics').snapshot({ days: 30 }, deps), deps));
+  research.registerSource('skill-eval', () => require('../skill-eval').proposals(deps));
   registered = true;
 }
 
-module.exports = { registerAll, operations, candidatesFromState, scopedTree, domainOf, runDir };
+/** 제안 ID → 그 제안에서 출발한 L1 실행들(최근 것부터). 실행 폴더의 source.json만 읽는다. */
+async function sourceRuns(deps = {}) {
+  const root = path.dirname(runDir('x', deps)), out = {};
+  const names = await fs.promises.readdir(root).catch((e) => { if (e.code === 'ENOENT') return []; throw e; });
+  for (const name of names) {
+    let s; try { s = JSON.parse(await fs.promises.readFile(path.join(root, name, 'source.json'), 'utf8')); } catch (e) { if (e.code === 'ENOENT' || e.code === 'ENOTDIR') continue; throw e; }
+    if (typeof s.proposalId === 'string') (out[s.proposalId] ||= []).push({ runId: name, at: s.at || null });
+  }
+  for (const rows of Object.values(out)) rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return out;
+}
+
+module.exports = { registerAll, operations, candidatesFromState, scopedTree, domainOf, runDir, sourceRuns };

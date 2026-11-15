@@ -2,7 +2,7 @@
 
 A public Windows desktop variant of AI Hub. This repository contains the application source rather than only the earlier four safety utilities. It uses a separate application ID and a separate data directory; existing private Hub installations are not imported.
 
-The initial public profile includes local resource/status views, debugging, source analysis and learning, a knowledge browser, local memory, and the HerdR orchestration screen. Optional tools and authenticated providers must be configured by their owner. Missing tools are reported as unavailable. This build does not ship account credentials or models.
+The initial public profile includes local resource/status views, debugging (including hardfault dump reading and RenderDoc/PresentMon parsers), source analysis and learning, a knowledge browser, local memory, Resource Hub, Creation Studio (web, map, and node graph editors with provider adapters), bounded workflow pipelines, skill evaluation views (read-only unless a user connects an explicit repo), and the HerdR orchestration screen. Optional tools and authenticated providers must be configured by their owner. Missing tools are reported as unavailable. This build does not ship account credentials or models.
 
 Automatic account discovery, credential reuse, private repository updates, Google Drive mirroring, Discord collection/publication, login startup and background model preparation are disabled. The MCP HTTP listener is off by default. Source and memory stay on the local machine unless the user explicitly configures and uses an external provider.
 
@@ -16,7 +16,7 @@ Use the published Setup to install in a new per-user directory. Open **AI Hub Li
 
 This is a public Lite variant, not a complete reproduction of the maintainer's private operational setup. Full-only background publishing and deployment automation are intentionally outside the public profile. See `public-profile.json` for the source boundary and `VALIDATION.md` for the exact checks and limitations. Until validation is complete, source previews are not an installation-success claim.
 
-**Known limitations in 1.32.61:** the bundled HerdR 0.9.5 runtime launches and its version is verified. Task delivery has known adapter defects involving prompt argument rejection, Codex completion waits and onboarding readiness. Corrections are being prepared separately for 1.32.62. Claude onboarding and Antigravity workspace trust require the user's direct interaction. A successful agent task handoff is not certified by the package/version checks.
+**Changes and known limitations in 1.32.70-public.1:** includes HerdR 0.9.5 adapter updates (prompt-separator handling, Codex idle/done completion waits, pane PATH handling, and mailbox sync), hardfault dump reader UI, Resource Hub, Creation Studio visual map/node editors, bounded pipeline log waits, and wheel safety gates. Bundled HerdR, Node, and offline unit tests run in synthetic harnesses; real HerdR CLI execution, external cloud/local providers, Claude onboarding, and Antigravity workspace trust require the user's own tools and direct interaction. A successful agent task handoff is not certified by the package/version checks alone.
 
 ## License
 

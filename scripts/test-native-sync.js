@@ -42,6 +42,14 @@ const pending = async () => ({ status: 'pending', commit });
   assert(!fs.existsSync(idle.options.root));
   assert.equal((await idle.controller.begin()).phase, 'complete');
   assert.deepEqual(idle.calls, ['check ' + commit, 'build']);
+  // 파일은 최신이지만 실행 중인 앱이 예전 판이면 재시작이 필요하다고 알린다.
+  const stale = fixture({ currentVersion: '1.0.0', installedVersion: () => '1.0.1' });
+  const staleResult = await stale.controller.begin();
+  assert.equal(staleResult.phase, 'complete'); assert.equal(staleResult.restartRequired, true); assert.match(staleResult.message, /v1\.0\.0.*v1\.0\.1.*다시 시작/);
+  const same = fixture({ currentVersion: '1.0.1', installedVersion: () => '1.0.1' });
+  assert.equal((await same.controller.begin()).restartRequired, undefined);
+  const unreadable = fixture({ currentVersion: '1.0.1', installedVersion: () => { throw new Error('EBUSY'); } });
+  assert.equal((await unreadable.controller.begin()).restartRequired, undefined);
   const f = fixture({ preflight: pending });
   assert.equal((await f.controller.begin()).phase, 'restart');
   assert.deepEqual(f.calls, ['arm ' + commit]);

@@ -17,6 +17,28 @@ window.gamePipeline=(()=>{
   ];
   return{name:engine+' 게임개발 · 제작 → 플레이 → 개선',auto:{enabled:false},graph:{version:1,entry:'brief',initialState:{},maxTransitions:48,maxVisits:4,nodes}};
  }
+ // Resource drafts reuse the same review-node graph: nothing generates until a node is turned into a step and run explicitly.
+ const resourceKinds={
+  image:{label:'이미지',generate:'ComfyUI 워크플로 또는 등록된 이미지 MCP로 생성. 실행 노드로 바꾸려면 ComfyUI 리소스·엔진 MCP를 선택',inspect:'해상도·비율·투명도·스타일 참고와 대조하고 실제 쓰일 화면에 넣어 확인'},
+  voice:{label:'음성',generate:'연결된 로컬 TTS MCP(예: voicebox)로 대사·내레이션 생성. 8GB VRAM이면 1.7B 이하 TTS 모델 하나만 올리고 Whisper·LLM은 내림',inspect:'발음·억양·길이·음량·포맷(wav/ogg, 샘플레이트)을 대본·규격과 대조하고 실제 재생 위치에서 확인'},
+  'game-asset':{label:'게임 리소스',generate:'스프라이트 시트·타일·UI 아이콘·효과음을 ComfyUI·MCP·Herdr 에이전트로 생성. 프레임 수·격자·피벗을 규격대로',inspect:'격자·프레임·피벗·투명 가장자리·팔레트를 규격과 대조',import:'엔진에 임포트하고 설정(필터·압축·애니메이션·오디오 로드 방식)을 맞춘 뒤 실제 장면에서 확인'}
+ };
+ function resourceTemplate(kind){
+  const k=resourceKinds[kind]||resourceKinds.image,afterInspect=k.import?'import':'judge';
+  const nodes=[
+   {id:'brief',kind:'state',patch:{iteration:0,accepted:false,resource:kind in resourceKinds?kind:'image',goal:k.label+' 리소스의 용도·규격·스타일을 확정하고 생성 → 대조 → 개선'},next:'spec',game:game('plan','용도와 완료 조건 정리')},
+   {id:'spec',kind:'review',next:'generate',game:game('plan','규격(해상도·포맷·길이·개수)·스타일 참고·실행 환경(로컬 VRAM 한도 또는 원격 공급자)을 확정한 뒤 재개')},
+   {id:'generate',kind:'review',next:'inspect',game:game('asset',k.generate)},
+   {id:'inspect',kind:'review',next:afterInspect,game:game('review',k.inspect)},
+   ...(k.import?[{id:'import',kind:'review',next:'judge',game:game('implement',k.import)}]:[]),
+   {id:'judge',kind:'condition',path:'accepted',operator:'eq',value:true,onTrue:'end',onFalse:'iterate',game:game('review','재개 상태의 accepted를 true로 바꾸면 완료')},
+   {id:'iterate',kind:'state',increments:{iteration:1},next:'budget'},
+   {id:'budget',kind:'condition',path:'iteration',operator:'lt',value:3,onTrue:'generate',onFalse:'limit'},
+   {id:'limit',kind:'review',next:'end',game:game('review','3회 재생성 상한 도달 · 남은 차이를 기록하고 종료')},
+   {id:'end',kind:'end'}
+  ];
+  return{name:'리소스 제작 · '+k.label+' · 규격 → 생성 → 대조 → 개선',auto:{enabled:false},graph:{version:1,entry:'brief',initialState:{},maxTransitions:48,maxVisits:5,nodes}};
+ }
  function addSkill(path){
   const editor=window.pipelineGraphEditor,n=editor.selectedNode();
   if(!n){toast('게임 루프에서 연결할 노드를 먼저 선택하세요.',true);return;}
@@ -59,6 +81,7 @@ window.gamePipeline=(()=>{
   });
  }
  $('game-template-load').addEventListener('click',()=>{window.pipelineGraphEditor.load(template($('game-engine').value));$('pg-execute-confirm').checked=false;});
+ $('resource-template-load').addEventListener('click',()=>{window.pipelineGraphEditor.load(resourceTemplate($('resource-template-kind').value));$('pg-execute-confirm').checked=false;});
  $('game-edge-connect').addEventListener('click',()=>{
   const editor=window.pipelineGraphEditor,n=editor.selectedNode();if(!n)return;
   const key=$('game-edge-kind').value,to=$('game-edge-target').value;
@@ -66,5 +89,5 @@ window.gamePipeline=(()=>{
   n[key]=to;editor.changed();
  });
  function edges(nodes){$('game-edge-target').innerHTML=nodes.map(n=>'<option value="'+esc(n.id)+'">'+esc(n.id)+'</option>').join('');}
- return{template,addSkill,inspect,edges};
+ return{template,resourceTemplate,resourceKinds:Object.keys(resourceKinds),addSkill,inspect,edges};
 })();

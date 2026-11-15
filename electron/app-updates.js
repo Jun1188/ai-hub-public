@@ -44,6 +44,8 @@ function create({ app, shareRoot, packaged, busy, port, quit, onState, onCheck }
   const returnedId = process.argv.find(arg => arg.startsWith('--hub-update-return='))?.slice('--hub-update-return='.length);
   const sync = require('../src/core/native-sync').create({
     root: hubDataDir(), check, build, busy, packaged, returnedId, onState,
+    allowVerifiedRecovery: repository.manualPolicy() === 'manual', currentVersion: app.getVersion(),
+    installedVersion: () => JSON.parse(require('fs').readFileSync(path.join(root, 'package.json'), 'utf8').replace(/^\uFEFF/, '')).version,
     arm: expectedCommit => repository.startAfterExit({
       guiPid: process.pid, exe: process.execPath, packaged: packaged(), lite: require('../src/core/device-profile').lite(),
       port: port(), pointerPath: path.join(hubDataDir(), 'app-root.json'), expectedCommit,

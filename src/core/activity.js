@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const KINDS = ['delegation', 'offload', 'aider', 'pipeline', 'command'];
+const KINDS = ['delegation', 'offload', 'aider', 'pipeline', 'command', 'skilleval'];
 const SOURCE_LABEL = {
   panel: '패널 위임', mcp: 'AI 위임(MCP)', 'auto-memory': '자동 기억 추출', 'memory-compact': '세션 압축',
   orchestrate: '오케스트레이션', pipeline: '파이프라인 단계',
@@ -96,6 +96,8 @@ function collect({ kind, limit = 150 } = {}, deps = {}) {
     offload: () => offloadJobs((deps.offload || require('./offload')).list()),
     aider: () => aiderRuns(deps.aiderDir !== undefined ? deps.aiderDir : require('./aider-studio').RUNS_DIR),
     pipeline: () => pipelineRuns(deps.pipeline), // 위 계층(파이프라인)은 부르는 쪽이 넘긴다 — 없으면 이 출처만 error
+    // 공유 저장소의 스킬 평가·압축·정리·테이스트·보일러플레이트 기록(tools/skill_eval.py가 이 PC의 저장소 .local에 쓴다).
+    skilleval: () => require('./skill-eval').events(deps),
     command: () => commandRuns(deps.commandLog !== undefined ? deps.commandLog : path.join(require('./paths').hubDataDir(), 'hub-commands.jsonl')),
   };
   const items = [];

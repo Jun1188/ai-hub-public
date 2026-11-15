@@ -1,6 +1,8 @@
 // 원본 그대로의 외부 도구(K4, update-policy)의 갱신: 지금은 uv tool로 설치한 Python 도구. 첫 항목은 Aider(사용자 지정 대표 예시).
-// 감지(PyPI 최신) → 준비(그 사이 릴리스 노트, wheel 유무, 주 버전) → 정책 → 적용은 정확한 버전 설치 → 계약 시험(--version, 우리가 쓰는 플래그) →
+// 감지(PyPI 최신) → 준비(그 사이 릴리스 노트, wheel 유무, 주 버전) → 안전 관문(wheel-scan: 새 wheel의 악성 스크립트·새 의존성·.pth) →
+// 정책(AI 1차) → 적용은 정확한 버전 설치 → 계약 시험(--version, 우리가 쓰는 플래그) →
 // 실패하면 이전 버전으로 되돌리고 승인 대기. Hub 재시작은 필요 없다(Aider는 실행할 때마다 새로 띄운다).
+// 실행 파일·설치 프로그램으로 들어오는 도구(Herdr 번들, llama.cpp·ComfyUI winget)는 정책 2절대로 자동 적용 대상이 아니다.
 'use strict';
 const path = require('path');
 const os = require('os');
@@ -127,10 +129,14 @@ async function syncTools(deps = {}) {
         if (!l.version || compare(l.version, row.installed) <= 0) row.outcome = 'current';
         else {
           const risks = [...(major(row.installed, l.version) ? ['major-version'] : []), ...(l.wheel ? [] : ['build-from-source']), ...(l.yanked ? ['yanked'] : [])];
+          // 악성 스크립트 관문: 설치 전에 새 wheel을 받아 검사한다. 통과하지 못하면 AI 검토·설치 없이 승인 대기로 간다.
+          const scan = l.wheel ? await (deps.wheelGate || require('./wheel-scan').gate)(tool, row.installed, l.version, deps) : { risks: [], report: '(wheel 없음 — 검사 생략, build-from-source로 승인 대기)' };
+          risks.push(...scan.risks);
+          row.safety = scan.risks.length ? scan.risks : 'pass';
           let notes = '';
           try { notes = notesBetween(await getText(tool.notes, deps), row.installed, l.version); } catch (e) { notes = `(릴리스 노트를 읽지 못함: ${String(e.message || e).slice(0, 80)})`; }
           const publicText = [`도구: ${tool.package} (${tool.repository})`, `설치됨 ${row.installed} → 최신 ${l.version}`,
-            `우리가 넘기는 플래그: ${(deps.toolFlags || ((t) => t.flags()))(tool).join(' ')}`, '', '## 릴리스 노트', notes || '(해당 구간 없음)'].join('\n');
+            `우리가 넘기는 플래그: ${(deps.toolFlags || ((t) => t.flags()))(tool).join(' ')}`, '', '## 안전 검사', scan.report, '', '## 릴리스 노트', notes || '(해당 구간 없음)'].join('\n');
           const r = await policy.handle({ source: 'tool', target: tool.id, kind: tool.kind, from: row.installed, to: l.version,
             title: `${tool.package} ${row.installed} → ${l.version}`, risks, publicText }, steps(tool, row.installed, l.version, deps), deps);
           row.outcome = r.decision;

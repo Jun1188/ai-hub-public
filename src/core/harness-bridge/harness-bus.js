@@ -339,4 +339,5 @@ async function stats(deps = {}) {
     breakers: Object.fromEntries([...breakers].map(([k, v]) => [k, { failures: v.n, openUntil: v.until ? new Date(v.until).toISOString() : null }])) };
 }
 
-module.exports = { send, inbox, ack, dispatch, stats, validate, taskText, inlined, KINDS, MAX_HOPS, DAILY_DISPATCH_CAP };
+module.exports = { send, inbox, ack, dispatch, stats, validate, taskText, inlined, KINDS, MAX_HOPS, DAILY_DISPATCH_CAP,
+  root, find, write, appendLog, readLog };  // the second line is for herdr-sync, which keeps its state in the same envelopes and log

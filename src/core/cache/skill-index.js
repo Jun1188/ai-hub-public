@@ -134,7 +134,7 @@ function prefix(index, p) {
   return out;
 }
 
-function search(index, q, { limit = 8, kind, usage = {}, semantic = null, semanticOnly = true } = {}) {
+function search(index, q, { limit = 8, kind, usage = {}, prior = {}, semantic = null, semanticOnly = true } = {}) {
   const qt = tokens(q);
   if (!qt.length) return [];
   const idf = new Map(Object.entries(index.idf));
@@ -167,8 +167,10 @@ function search(index, q, { limit = 8, kind, usage = {}, semantic = null, semant
       const semNorm = semMax > semMedian ? Math.max(0, (sem - semMedian) / (semMax - semMedian)) : 0;
       base = 0.35 * lexical + 0.1 * vector + 0.55 * semNorm;
     } else base = 0.45 * lexical + 0.15 * vector + 0.4 * sem;
-    const used = usage[d.id] || 0;
-    return { ...d, vec: undefined, score: +(base * (1 + 0.1 * Math.log2(1 + used))).toFixed(4), lexical: +lexical.toFixed(3), vector: +vector.toFixed(3), semantic: sem == null ? null : +sem.toFixed(3) };
+    // 평가표가 있는 스킬은 품질 점수와 탐색 가산(prior)으로 올린다 — 사용 횟수 가산은 쓰던 스킬만 계속 위로 올렸다.
+    // 평가표에 없는 항목(로그·평가 전 스킬)만 예전 사용 횟수 가산을 쓴다.
+    const boost = prior[d.id] != null ? prior[d.id] : 1 + 0.1 * Math.log2(1 + (usage[d.id] || 0));
+    return { ...d, vec: undefined, score: +(base * boost).toFixed(4), lexical: +lexical.toFixed(3), vector: +vector.toFixed(3), semantic: sem == null ? null : +sem.toFixed(3) };
   }).filter(Boolean);
   return rows.sort((x, y) => y.score - x.score).slice(0, limit);
 }
@@ -216,7 +218,7 @@ function bump(usage, by, id, harness) {
   if (harness) { const h = by[id] || (by[id] = {}); h[harness] = (h[harness] || 0) + 1; }
 }
 
-/** 스킬 조회 기록: 실제 참조 빈도가 순위(1 + 0.1·log2(1+n))와 지식 그래프 노드 크기에 쓰인다. deps.harness = 부른 하네스. */
+/** 스킬 조회 기록: 실제 참조 빈도는 지식 그래프 노드 크기와 스킬 평가의 정리 문턱에 쓰인다(순위는 평가표가 없을 때만). deps.harness = 부른 하네스. */
 async function recordUse(id, deps = {}) {
   const n = await updateUsage(deps, (usage, by) => { bump(usage, by, id, deps.harness); return usage[id]; });
   // 시간별 추이·참조까지 miss는 부가 지표다 — 실패해도 사용 기록은 남는다.
@@ -259,10 +261,11 @@ async function semanticScores(index, q, deps = {}) {
 }
 
 async function run(q, options, deps) {
-  const { index } = await load(deps);
+  const { index, repoRoot } = await load(deps);
   const usage = await usageCounts(deps);
+  const prior = deps.prior || require('../skill-eval').priors({ ...deps, repoRoot });
   const sem = options.semantic === false ? null : await semanticScores(index, q, deps);
-  const rows = search(index, q, { ...options, usage, semantic: sem && sem.scores, semanticOnly: !!(sem && sem.crossLingual) });
+  const rows = search(index, q, { ...options, usage, prior, semantic: sem && sem.scores, semanticOnly: !!(sem && sem.crossLingual) });
   return { rows, semantic: sem && { gap: sem.gap, mode: sem.crossLingual ? 'cross-lingual' : 'rerank-only' } };
 }
 
