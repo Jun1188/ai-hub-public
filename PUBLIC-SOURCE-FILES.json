@@ -54,8 +54,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 5321,
-      "sha256": "319c33c00bbe665d9e4379939c1e21899125504b2e933fc26d51b5015cceb9f3"
+      "bytes": 6550,
+      "sha256": "d490c2c9ecf2ff42eee5dc49d21ee0ceb101f3a53795efe9db0b3e817d44c5a9"
     },
     {
       "path": "build/icon.png",
@@ -2889,6 +2889,6 @@
     }
   ],
   "fileCount": 577,
-  "bytes": 6919173,
+  "bytes": 6920402,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }
