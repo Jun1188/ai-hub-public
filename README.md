@@ -4,9 +4,9 @@ AI Hub Lite는 Windows에서 **AI 에이전트와 로컬 모델을 관리하고,
 
 Run Aider with local models, manage HerdR sessions, explore source code, create assets and organize project workflows. The Windows app also includes tools for game performance and asset analysis.
 
-**2.1.1-public.2 · Windows x64 · Free desktop edition**
+**2.1.1-public.3 · Windows x64 · Free desktop edition**
 
-**[Windows x64 설치 파일 다운로드 (.exe)](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.2/AI-Hub-Lite-Setup-2.1.1-public.2.exe)** · [릴리스 노트](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.2) · [SHA-256 확인 파일](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.2/SHA256SUMS.txt)
+**[Windows x64 설치 파일 다운로드 (.exe)](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.3/AI-Hub-Lite-Setup-2.1.1-public.3.exe)** · [릴리스 노트](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.3) · [SHA-256 확인 파일](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.3/SHA256SUMS.txt)
 
 GitHub 로그인 없이 다운로드할 수 있습니다. 코드 서명이 없는 설치 파일이므로 Windows에서 경고가 표시될 수 있습니다.
 
@@ -31,7 +31,7 @@ GitHub 로그인 없이 다운로드할 수 있습니다. 코드 서명이 없�
 
 외부 CLI, 모델, 엔진과 공급자는 별도로 준비하세요. 작업을 실행하면 선택한 프로젝트가 변경되거나 외부 서비스에 입력이 전송될 수 있습니다. 실행 전에 명령과 전송 범위를 확인하세요.
 
-[Windows 설치 검증](VALIDATION.md)에는 메뉴와 탭 전환, 예제 분석 및 공개판 격리 검사가 포함됩니다. 실제 외부 서비스 호출이나 개별 엔진 프로젝트의 분석 결과는 검증 범위에 포함되지 않습니다.
+[Windows 설치 검증](VALIDATION.md)에는 메뉴와 탭 전환, 예제 분석 및 공개판 프로필 분리, 설치된 앱 파일의 키·개인정보 패턴 검사와 첫 실행 중 외부 웹 요청 관찰이 포함됩니다. 실제 외부 서비스 호출이나 개별 엔진 프로젝트의 분석 결과는 검증 범위에 포함되지 않습니다.
 
 ## 게임과 콘텐츠 분석 시작하기
 
@@ -67,7 +67,7 @@ Windows x64, Node 24 and npm are required for development. Run `npm ci`, then `n
 
 ## Install and use
 
-[Download the Windows x64 installer](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.2/AI-Hub-Lite-Setup-2.1.1-public.2.exe) and run it to install AI Hub Lite for your user account. Open **AI Hub Lite** from its own shortcut. The dashboard shows local state; memory saves local notes; source analysis uses files chosen by the user. Existing private Hub profiles and client MCP configuration are not migrated. Closing the window exits by default. Uninstall through Windows installed-app settings; user data is retained unless the user removes it separately.
+[Download the Windows x64 installer](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.3/AI-Hub-Lite-Setup-2.1.1-public.3.exe) and run it to install AI Hub Lite for your user account. Open **AI Hub Lite** from its own shortcut. The dashboard shows local state; memory saves local notes; source analysis uses files chosen by the user. Existing private Hub profiles and client MCP configuration are not migrated. Closing the window exits by default. Uninstall through Windows installed-app settings; user data is retained unless the user removes it separately.
 
 This is a public Lite variant, not a complete reproduction of the maintainer's private operational setup. Full-only background publishing and deployment automation are intentionally outside the public profile. See `public-profile.json` for the source boundary and `VALIDATION.md` for the exact checks and limitations. Until validation is complete, source previews are not an installation-success claim.
 

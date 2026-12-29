@@ -1,3 +1,13 @@
+## 2.1.1-public.3
+
+[Windows verification](https://github.com/Jun1188/ai-hub-public/actions/runs/52601835725) · [Source](https://github.com/Jun1188/ai-hub-public/commit/3bc910f268555c350e79dadb6e4fbaded20e7139) · [Unsigned Windows x64 installer and checksum](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.3)
+
+- Installer SHA-256 `6d40625ab804efa2cccd672cbf62766ba49cf4e6ca49857567fc8ea92e298489`. The disposable Windows runner installed the package, launched it with a fresh profile and uninstalled it. All 17 tabs were visible. The preload reported a sandboxed renderer. No renderer errors were recorded.
+- npm audit reported zero production findings and seven moderate development dependency findings. The workflow stops on any production advisory or high/critical development advisory. The build uses Electron 45.8.2, Node 24.24.0 for the bundled runtime and electron-builder 26.18.0 with a tar override.
+- The installed payload check reviewed 548 first-party text files for selected credential and identity patterns. It excludes third-party dependencies, vendor directories, licenses and binary contents. Pattern checks can miss secrets.
+- The synthetic tests checked MCP authentication, caller frame identity, file selection cancellation, type and size limits, accepted Markdown import, profile separation and credential filtering with mock providers.
+- From startup through the sample interactions, the monitored Chromium session and main-process Node HTTP and fetch channels registered zero external web requests. The validation session cancels external Chromium web requests and reports counts only. Other processes, raw sockets, later use and live integrations were outside this check.
+
 ## 2.1.1-public.2
 
 [Windows package verification](https://github.com/Jun1188/ai-hub-public/actions/runs/52582330047) passed for [b8474b2](https://github.com/Jun1188/ai-hub-public/commit/b8474b294fe93dc4b0a2a68544d39e398ae3343f). The [release](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.2) includes the unsigned Windows x64 installer and SHA256SUMS.txt.
