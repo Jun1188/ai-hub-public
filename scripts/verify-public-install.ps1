@@ -10,7 +10,15 @@ $installRoot=Join-Path $targetRoot 'installed'
 $before=[DateTime]::UtcNow.ToString('o')
 $setupPath=(Resolve-Path -LiteralPath $Setup).Path
 $installed=Start-Process -FilePath $setupPath -ArgumentList @('/S',('/D='+$installRoot)) -WindowStyle Hidden -Wait -PassThru
-if($installed.ExitCode -ne 0){throw ('Setup exit '+$installed.ExitCode)}
+if($installed.ExitCode -ne 0){
+  if($env:GITHUB_ACTIONS -eq 'true'){
+    Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000;StartTime=[datetime]::Parse($before)} -ErrorAction SilentlyContinue |
+      Where-Object { $_.Properties[0].Value -like 'AI-Hub-Lite-Setup-*.exe' } |
+      ForEach-Object { Write-Host ('Setup fault module {0}, exception {1}, offset {2}' -f $_.Properties[3].Value,$_.Properties[6].Value,$_.Properties[7].Value) }
+    Write-Host ('Files expanded: '+@(Get-ChildItem -LiteralPath $installRoot -Recurse -File -ErrorAction SilentlyContinue).Count)
+  }
+  throw ('Setup exit '+$installed.ExitCode)
+}
 $appExe=Join-Path $installRoot 'AI Hub Lite.exe'
 if(!(Test-Path -LiteralPath $appExe)){throw 'Installed app executable is missing.'}
 $spec=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'release-runtimes.json')|ConvertFrom-Json
@@ -36,6 +44,10 @@ try {
 }
 if(!(Test-Path -LiteralPath $report)){throw 'First-launch report is missing.'}
 $first=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+if($env:GITHUB_ACTIONS -eq 'true'){
+  Write-Host ('Local checks: '+($first.ui.localTools | ConvertTo-Json -Compress))
+  Write-Host ('Renderer errors: '+@($first.errors).Count)
+}
 if(!$first.pass){throw 'First-launch report failed.'}
 $uninstall=Join-Path $installRoot 'Uninstall AI Hub Lite.exe'
 if(!(Test-Path -LiteralPath $uninstall)){throw 'Uninstaller is missing.'}
