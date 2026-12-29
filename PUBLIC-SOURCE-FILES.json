@@ -244,8 +244,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 2692,
-      "sha256": "21ac22d60d5b44312775c0e533a7683fe2af82404de6d218fe8c0169ca04f146"
+      "bytes": 2670,
+      "sha256": "73653704074f6b23eac31bcfbb799fd788cb33ef6be7be5b048d2d1b1d748b47"
     },
     {
       "path": "public-profile.json",
@@ -1229,8 +1229,8 @@
     },
     {
       "path": "scripts/verify-public-install.ps1",
-      "bytes": 5186,
-      "sha256": "961e0c9e4dd8922ce7a39e371bddb2bd43a70b6144dfbf01a564f75de2bf29af"
+      "bytes": 5716,
+      "sha256": "3f10b364bf1d8522322d11fb04fac6c3a50c5d355f1236ab718a02e7e8ad1924"
     },
     {
       "path": "skills/aider-studio/SKILL.md",
@@ -2934,6 +2934,6 @@
     }
   ],
   "fileCount": 586,
-  "bytes": 7002599,
+  "bytes": 7003107,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }

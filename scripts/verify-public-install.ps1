@@ -9,7 +9,12 @@ New-Item -ItemType Directory -Path $targetRoot | Out-Null
 $installRoot=Join-Path $targetRoot 'installed'
 $before=[DateTime]::UtcNow.ToString('o')
 $setupPath=(Resolve-Path -LiteralPath $Setup).Path
-$installed=Start-Process -FilePath $setupPath -ArgumentList @('/S',('/D='+$installRoot)) -WindowStyle Hidden -Wait -PassThru
+Write-Host 'Starting per-user setup'
+$installed=Start-Process -FilePath $setupPath -ArgumentList @('/S',('/D='+$installRoot)) -WindowStyle Hidden -PassThru
+if(!$installed.WaitForExit(90000)){
+  Write-Host ('Files expanded: '+@(Get-ChildItem -LiteralPath $installRoot -Recurse -File -ErrorAction SilentlyContinue).Count)
+  throw 'Setup did not exit within 90 seconds.'
+}
 if($installed.ExitCode -ne 0){
   if($env:GITHUB_ACTIONS -eq 'true'){
     Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000;StartTime=[datetime]::Parse($before)} -ErrorAction SilentlyContinue |
@@ -19,6 +24,7 @@ if($installed.ExitCode -ne 0){
   }
   throw ('Setup exit '+$installed.ExitCode)
 }
+Write-Host 'Checking installed files'
 $appExe=Join-Path $installRoot 'AI Hub Lite.exe'
 if(!(Test-Path -LiteralPath $appExe)){throw 'Installed app executable is missing.'}
 $spec=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'release-runtimes.json')|ConvertFrom-Json
@@ -29,8 +35,10 @@ foreach($entry in $herdrManifest.files.PSObject.Properties){
   if((Get-FileHash -LiteralPath (Join-Path $herdrRoot $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value){throw ('Installed HerdR file hash mismatch: '+$entry.Name)}
 }
 $vendorVersion=Join-Path $targetRoot 'herdr-version.txt'
-$vendorProcess=Start-Process -FilePath (Join-Path $herdrRoot 'herdr.exe') -ArgumentList '--version' -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $vendorVersion
+$vendorProcess=Start-Process -FilePath (Join-Path $herdrRoot 'herdr.exe') -ArgumentList '--version' -WindowStyle Hidden -PassThru -RedirectStandardOutput $vendorVersion
+if(!$vendorProcess.WaitForExit(30000)){throw 'Version command timed out.'}
 if($vendorProcess.ExitCode -ne 0 -or (Get-Content -Raw -LiteralPath $vendorVersion) -notmatch [regex]::Escape($spec.herdr.version)){throw 'Installed HerdR version command failed.'}
+Write-Host 'Starting installed application with isolated user data'
 $report=Join-Path $targetRoot 'first-launch.json'
 $previousAppData=$env:APPDATA
 $env:APPDATA=Join-Path $targetRoot 'profile-roaming'
@@ -51,7 +59,9 @@ if($env:GITHUB_ACTIONS -eq 'true'){
 if(!$first.pass){throw 'First-launch report failed.'}
 $uninstall=Join-Path $installRoot 'Uninstall AI Hub Lite.exe'
 if(!(Test-Path -LiteralPath $uninstall)){throw 'Uninstaller is missing.'}
-$removed=Start-Process -FilePath $uninstall -ArgumentList @('/S',('_?='+$installRoot)) -WindowStyle Hidden -Wait -PassThru
+Write-Host 'Starting uninstall'
+$removed=Start-Process -FilePath $uninstall -ArgumentList @('/S',('_?='+$installRoot)) -WindowStyle Hidden -PassThru
+if(!$removed.WaitForExit(90000)){throw 'Uninstall did not exit within 90 seconds.'}
 if($removed.ExitCode -ne 0){throw ('Uninstaller exit '+$removed.ExitCode)}
 if(Test-Path -LiteralPath $appExe){throw 'Application executable remained after uninstall.'}
 # _?= runs in place so the caller cleans only the known test uninstaller afterward.
