@@ -1,12 +1,12 @@
 # AI Hub Lite
 
-AI Hub Lite는 Windows에서 **AI 에이전트 세션을 관리하고, 프로젝트 소스를 검색하고, 학습 노트와 작업 기록을 찾아보는 데스크톱 앱**입니다. 게임 프레임과 콘텐츠 파일을 분석하는 도구도 함께 제공합니다.
+AI Hub Lite는 Windows에서 **AI 에이전트와 로컬 모델을 관리하고, 프로젝트 소스를 분석하고, 리소스 제작과 반복 작업을 연결하는 데스크톱 앱**입니다. 게임 프레임과 콘텐츠 파일을 분석하는 도구도 함께 제공합니다.
 
-Manage AI agent sessions with HerdR, search project source code, and revisit local notes and task history. The Windows app also includes tools for game performance and asset analysis.
+Run Aider with local models, manage HerdR sessions, explore source code, create assets and organize project workflows. The Windows app also includes tools for game performance and asset analysis.
 
-**2.1.1-public.1 · Windows x64 · Free desktop edition**
+**2.1.1-public.2 · Windows x64 · Free desktop edition**
 
-**[Windows x64 설치 파일 다운로드 (.exe)](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.1/AI-Hub-Lite-Setup-2.1.1-public.1.exe)** · [릴리스 노트](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.1) · [SHA-256 확인 파일](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.1/SHA256SUMS.txt)
+**[Windows x64 설치 파일 다운로드 (.exe)](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.2/AI-Hub-Lite-Setup-2.1.1-public.2.exe)** · [릴리스 노트](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.2) · [SHA-256 확인 파일](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.2/SHA256SUMS.txt)
 
 GitHub 로그인 없이 다운로드할 수 있습니다. 코드 서명이 없는 설치 파일이므로 Windows에서 경고가 표시될 수 있습니다.
 
@@ -14,18 +14,24 @@ GitHub 로그인 없이 다운로드할 수 있습니다. 코드 서명이 없�
 
 | 작업 | 메뉴와 사용 방법 |
 | --- | --- |
+| AI 코딩 | **작업 → 에이전트 작업실**에서 Aider와 로컬 모델을 준비하고 작업 폴더를 선택합니다. 실행 설정과 변경 대상을 검토한 후 실행하세요. |
+| 제작과 프로젝트 관리 | **리소스 제작실**에서 웹·맵·노드 문서를 편집하고 **프로젝트**에서 게임 프로젝트를 등록합니다. |
+| 작업 자동화 | **파이프라인**에서 작업 단계를 구성하고 실행 결과를 살펴봅니다. **이력**에서 활동과 모델별 통계를 확인합니다. |
+| 스킬과 개선 | **스킬 등록**에서 단일 Markdown 스킬을 전용 보관함으로 가져와 미리 보거나 제거할 수 있습니다. **자가개선**에서 평가와 제안, 자원 현황을 검토합니다. |
 | 에이전트 세션 관리 | **작업 → Herdr**에서 세션을 선택하고 실행 창을 나누거나 지시를 보냅니다. 사용할 외부 CLI의 설치와 로그인은 별도입니다. |
-| 소스 탐색과 학습 | **지식·분석 → 소스 분석**에서 프로젝트 폴더를 색인하고 검색합니다. **학습**에서는 소스에 관한 질문과 저장한 노트를 다룹니다. AI 답변에는 사용 가능한 모델이 필요합니다. |
+| 소스 탐색과 학습 | **지식·분석 → 소스 분석**에서 프로젝트 폴더를 색인하고 검색합니다. 엔진 심볼 맵, 심층 분석과 렌더링 파이프라인 도구도 이 화면에 있습니다. **학습**에서는 소스에 관한 질문과 저장한 노트를 다룹니다. AI 답변에는 사용 가능한 모델이 필요합니다. |
 | 지식과 메모리 관리 | **지식 그래프**에서 자료의 연결을 살펴보고 **메모리**에서 이 PC의 노트를 관리합니다. |
 | 작업 추적 | **상태·진단 → 후속 큐 / Done 큐**에서 진행 상황과 완료 기록을 구분해 봅니다. 호환되는 작업 저장소를 직접 지정해야 합니다. |
 | 성능과 콘텐츠 진단 | **대시보드**에서 기기 자원, 프레임 시간과 파일 용량을 확인하고 **디버깅**에서 측정 자료를 검토합니다. 대시보드에는 정적 포트폴리오 제작 도구도 있습니다. |
-| 로컬 MCP 서버 | **설정 → 로컬 MCP 연결**에서 이 PC의 서버를 켜거나 끕니다. 기본값은 꺼짐이며 다른 AI 도구에 자동 등록하지 않습니다. |
+| 로컬 MCP 서버 | **설정 → 로컬 MCP 연결**에서 이 PC의 서버를 켜거나 끕니다. 기본값은 꺼짐입니다. **에이전트 작업실 → MCP 연결**에서 주소를 확인하고 필요할 때만 인증 헤더를 복사합니다. 복사한 값은 시스템 클립보드에 남을 수 있습니다. |
 
 ### 공개판의 범위
 
-2.1.1-public.1의 메뉴는 [공개판 설정](src/core/public-profile.js)과 [기능별 탭 목록](src/core/feature-profile.js)으로 정해집니다. 에이전트 작업실, 리소스 제작실, 파이프라인, 게임 프로젝트, 스킬 등록, 이력, 자가개선 탭과 엔진 전용 심층 분석은 공개판 메뉴에서 숨겨져 있습니다. HerdR 세션 관리와 대시보드의 웹 제작 도구는 각각 별도로 사용할 수 있습니다.
+공개판은 별도 사용자 폴더를 사용합니다. 외부 AI 도구에 스킬이나 MCP 연결을 자동으로 등록하지 않으며, 개인용 동기화와 백그라운드 개선 루프도 실행하지 않습니다. 추가 설정은 **설정 → 개발자 버전**에서 볼 수 있습니다.
 
-[Windows 설치 검증](VALIDATION.md)에서 메뉴 노출과 예제 분석을 확인했습니다. 실제 외부 에이전트에 작업을 보내거나 모델에 질문하는 과정은 검증 범위에 포함되지 않았습니다.
+외부 CLI, 모델, 엔진과 공급자는 별도로 준비하세요. 작업을 실행하면 선택한 프로젝트가 변경되거나 외부 서비스에 입력이 전송될 수 있습니다. 실행 전에 명령과 전송 범위를 확인하세요.
+
+[Windows 설치 검증](VALIDATION.md)에는 메뉴와 탭 전환, 예제 분석 및 공개판 격리 검사가 포함됩니다. 실제 외부 서비스 호출이나 개별 엔진 프로젝트의 분석 결과는 검증 범위에 포함되지 않습니다.
 
 ## 게임과 콘텐츠 분석 시작하기
 
@@ -45,15 +51,13 @@ Select up to 500 assets. Duplicate detection compares equal-size files by SHA-25
 
 The free desktop package includes the entire current analysis and export workflow. Optional offline design and batch-analysis packs are concepts only. There is no checkout, hosted service, license server or paid entitlement in this version. The package list describes availability only. Future paid content must be distributed separately from the public source. Existing MIT rights are unchanged.
 
-This edition selectively ports the 2.1.1 timing, scheduling, Windows event and web template components onto the isolated Lite application. It excludes private profiles, automation and development history. Older installer checks below apply only to their named versions.
+This edition selectively ports the 2.1.1 timing, scheduling, Windows event and web template components onto the isolated Lite application. It excludes private profiles, personal background jobs and private development history. Older installer checks below apply only to their named versions.
 
 ## Desktop capabilities
 
 A public Windows desktop variant of AI Hub. This repository contains the application source rather than only the earlier four safety utilities. It uses a separate application ID and a separate data directory; existing private Hub installations are not imported.
 
-The installed public edition exposes Dashboard, Debugging, Follow-up Queue, Done Queue, HerdR, Knowledge Graph, Source Analysis, Learning, Memory and Settings. Queue views require a compatible repository. External agents and model providers require separate setup. The local MCP server is optional.
-
-The public menu hides the agent workspace, Creation Studio, pipelines, game projects, skill registration, activity history, self-improvement and engine-specific deep analysis. Source files for those features may still be present.
+The public edition includes the agent workspace, Creation Studio, pipelines, game projects, activity history, a private skill library, evaluation and review tools, and engine source analysis. The built-in skill library belongs to AI Hub Lite and does not install skills into other tools. Queue views require a compatible repository. External agents, engines and model providers require separate setup.
 
 Automatic account discovery, credential reuse, private repository updates, Google Drive mirroring, Discord collection/publication, login startup and background model preparation are disabled. The MCP HTTP listener is off by default. Source and memory stay on the local machine unless the user explicitly configures and uses an external provider.
 
@@ -63,7 +67,7 @@ Windows x64, Node 24 and npm are required for development. Run `npm ci`, then `n
 
 ## Install and use
 
-[Download the Windows x64 installer](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.1/AI-Hub-Lite-Setup-2.1.1-public.1.exe) and run it to install AI Hub Lite for your user account. Open **AI Hub Lite** from its own shortcut. The dashboard shows local state; memory saves local notes; source analysis uses files chosen by the user. Existing private Hub profiles and client MCP configuration are not migrated. Closing the window exits by default. Uninstall through Windows installed-app settings; user data is retained unless the user removes it separately.
+[Download the Windows x64 installer](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.2/AI-Hub-Lite-Setup-2.1.1-public.2.exe) and run it to install AI Hub Lite for your user account. Open **AI Hub Lite** from its own shortcut. The dashboard shows local state; memory saves local notes; source analysis uses files chosen by the user. Existing private Hub profiles and client MCP configuration are not migrated. Closing the window exits by default. Uninstall through Windows installed-app settings; user data is retained unless the user removes it separately.
 
 This is a public Lite variant, not a complete reproduction of the maintainer's private operational setup. Full-only background publishing and deployment automation are intentionally outside the public profile. See `public-profile.json` for the source boundary and `VALIDATION.md` for the exact checks and limitations. Until validation is complete, source previews are not an installation-success claim.
 

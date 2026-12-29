@@ -24,8 +24,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 9692,
-      "sha256": "8c497e4b85516904a1fb41d404fe591ee1db2396adf8b1225013aa8b750b9ef1"
+      "bytes": 10737,
+      "sha256": "474df9bb896d5fb179c659e53a091af85c898c1ca89571a61e935afb30d562c6"
     },
     {
       "path": "THIRD-PARTY-LICENSES/sapphire-async-queue-1.5.5.md",
@@ -54,8 +54,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 8117,
-      "sha256": "873fd6b9fa73fca5e9d5144ebf1a6f37980b60af6d4cc93eeb918709ba63eb13"
+      "bytes": 9628,
+      "sha256": "4df674d397c156a0eaa1e4b3203a05b65d2928bcf4303b2a5620e610b65a54e0"
     },
     {
       "path": "build/icon.png",
@@ -2939,6 +2939,6 @@
     }
   ],
   "fileCount": 587,
-  "bytes": 7016557,
+  "bytes": 7019113,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }

@@ -1,3 +1,13 @@
+## 2.1.1-public.2
+
+[Windows package verification](https://github.com/Jun1188/ai-hub-public/actions/runs/52582330047) passed for [b8474b2](https://github.com/Jun1188/ai-hub-public/commit/b8474b294fe93dc4b0a2a68544d39e398ae3343f). The [release](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.2) includes the unsigned Windows x64 installer and SHA256SUMS.txt.
+
+- Installer SHA-256 `2b7550b361ec98fcec058700b5f2ae1b08f3b4c901e78feac71a292e01939a94`
+- First launch reported 17 tabs and no renderer errors. The installed-app check switched to the seven restored tabs and source analysis, checked page activation and the engine feature flag, and exercised the existing synthetic dashboard examples. Setup and removal completed successfully.
+- Synthetic checks covered independent profile storage, skill import and preview, downstream credential filtering and disabled private routes. The installed client received no authentication token in its settings or server address responses.
+- The package check reviewed 548 first-party text files for common credential and identifier patterns and checked for sensitive file types. It excluded dependency trees, vendor assets and third-party licenses. The runtime inputs have separate digest checks. Pattern checks cannot rule out every disclosure.
+- No live external agents, paid providers, real engine projects or upgrades from an existing installation were exercised. A confirmed copy of the MCP authorization header places it on the system clipboard.
+
 ## 2.1.1-public.1
 
 [Windows package run 52565777521](https://github.com/Jun1188/ai-hub-public/actions/runs/52565777521) passed on public revision `844adc4`. The [installer and SHA-256 file on GitHub Releases](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.1) are available independently of the temporary [Actions evidence archive](https://github.com/Jun1188/ai-hub-public/actions/runs/52565777521/artifacts/18162638270), which expires on 2027-01-12 UTC.
