@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.32.70-public.1",
+  "version": "2.1.1-public.1",
   "files": [
     {
       "path": ".gitattributes",
@@ -24,8 +24,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3713,
-      "sha256": "c1882a75688f910ae95b10cd10a5d242814c374088f6e6a2547d1e615ad5a852"
+      "bytes": 6527,
+      "sha256": "df5a855c058589ac983f360f7776cc16d7cad553195aebd19f4c615e27135f4c"
     },
     {
       "path": "THIRD-PARTY-LICENSES/sapphire-async-queue-1.5.5.md",
@@ -54,8 +54,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 6550,
-      "sha256": "d490c2c9ecf2ff42eee5dc49d21ee0ceb101f3a53795efe9db0b3e817d44c5a9"
+      "bytes": 6984,
+      "sha256": "b9bd83b3153b28ab4275d9ee665e3faa442004da00838dc547b18d7b6c76467a"
     },
     {
       "path": "build/icon.png",
@@ -163,9 +163,14 @@
       "sha256": "8d835f0982df55d75a3b3532b3c7e48710681d215b23af2a66c69d84fe8cbea3"
     },
     {
+      "path": "electron/ipc/public-tools.js",
+      "bytes": 2066,
+      "sha256": "d8b369a5234ad0287f55d4c6aab56a3d3fbbf43de33c54c365da276723fe1123"
+    },
+    {
       "path": "electron/ipc/register-handlers.js",
-      "bytes": 2932,
-      "sha256": "283cb94394033f65f4798ba6c177a029af922619619f674f8d78d612ecefb0a0"
+      "bytes": 2977,
+      "sha256": "17de52c73edd390e9874a34aa59b2ae6bec5cfceb3c51c0b9cc010ee25686b94"
     },
     {
       "path": "electron/ipc/resource-hub.js",
@@ -184,8 +189,8 @@
     },
     {
       "path": "electron/ipc/shared-repo-memory.js",
-      "bytes": 591,
-      "sha256": "7414331a5b87f2dcd8c81ff25b41115f4cf35097c305ebaa0a24d45658ed9236"
+      "bytes": 569,
+      "sha256": "d7b6a880d9cbeed0630968059759e784bb59e44499655fc4df23c77f35438142"
     },
     {
       "path": "electron/ipc/source-analysis.js",
@@ -199,13 +204,13 @@
     },
     {
       "path": "electron/main.js",
-      "bytes": 36474,
-      "sha256": "3c5971468907d0fed5c83275789bba1f54c442f9c70b2580011b2b27338b7ae2"
+      "bytes": 36542,
+      "sha256": "c94cb7ad72ae869290de2b42c3dc28690294ca53feedf0e1efe7f7f89901daa7"
     },
     {
       "path": "electron/preload.cjs",
-      "bytes": 13922,
-      "sha256": "35ce3f0ba6b2e59e5de4cc68b856f4d494d07629c2f615485392a3e7880bf74c"
+      "bytes": 14055,
+      "sha256": "7d95adb298ca788d8c863a43f737693a6b2c7f75425b9e6df1671fd4e6c3d378"
     },
     {
       "path": "electron/public-startup.js",
@@ -214,8 +219,8 @@
     },
     {
       "path": "electron/public-validation.js",
-      "bytes": 2349,
-      "sha256": "3d628b010c7955d3dd22fe0b4ce7c5cf650d57b0ec7daa360c23506e3f4402a3"
+      "bytes": 4175,
+      "sha256": "86144f0b720de092ec7e6aa543d2e8633df9a90a38049527c83b37ef3421326f"
     },
     {
       "path": "electron/startup.js",
@@ -234,18 +239,18 @@
     },
     {
       "path": "package-lock.json",
-      "bytes": 221709,
-      "sha256": "bb082cca27560a8d421cf36e707d4884b09ed85e31a2355d6dc93db9653582aa"
+      "bytes": 221705,
+      "sha256": "489f08026002980eb76d1a5466605f3ce1c43bbd49631d624591570bfc409a70"
     },
     {
       "path": "package.json",
-      "bytes": 2655,
-      "sha256": "d42daf68b046d24588eb4a5e79eae092e3ab00358635763d613969f9c5ff88ea"
+      "bytes": 2670,
+      "sha256": "73653704074f6b23eac31bcfbb799fd788cb33ef6be7be5b048d2d1b1d748b47"
     },
     {
       "path": "public-profile.json",
-      "bytes": 5803,
-      "sha256": "fef01b4dd3cd46306b735dda7708387477715093c2a63532d40e5e5d64c2e2e3"
+      "bytes": 2163,
+      "sha256": "20eff4b42f446123ce2de392333f664b0734c291d1ee913eda77c057da63ee2f"
     },
     {
       "path": "resources/herdr/LICENSE-herdr.txt",
@@ -674,8 +679,8 @@
     },
     {
       "path": "scripts/test-devtools.js",
-      "bytes": 9881,
-      "sha256": "9b244886672029f131ce69e4239831738c0bac9411bc811784af05255a4a57a8"
+      "bytes": 9841,
+      "sha256": "745092cea7b59bf873a7cf1827ada57df03e06cc3ffe8e25e96126ce7900a9a0"
     },
     {
       "path": "scripts/test-downstream-autofill.js",
@@ -769,8 +774,8 @@
     },
     {
       "path": "scripts/test-hub-authcheck.js",
-      "bytes": 6814,
-      "sha256": "6e072627da5ac77166a682941ef4688c37c2f3e1cd044bf84a17f1221434601e"
+      "bytes": 6825,
+      "sha256": "dcd0a318f8c7b0c9f025bc1ef3d5b36d2fba5431563f0044300ff22ecdcfc9e7"
     },
     {
       "path": "scripts/test-hub-commands.js",
@@ -850,7 +855,7 @@
     {
       "path": "scripts/test-mcp-2026.js",
       "bytes": 6900,
-      "sha256": "7630208d8889b6cd1a1ade2d484eec0794e11116b95a004591c37aca71a9e8f6"
+      "sha256": "c415465d7cc8bbc5145972214d52df85d043689b44f4a06cb1499056f604449c"
     },
     {
       "path": "scripts/test-mcp-app-tools.js",
@@ -915,12 +920,12 @@
     {
       "path": "scripts/test-native-sync-return.js",
       "bytes": 4283,
-      "sha256": "7f5ec51ff107189990c5e7b08f73082f23bf9c3cad3d8d7e6c66652c50d2ee1f"
+      "sha256": "2c0cc5a33c0fcbcbc344086399d20940589d7c9d8cc5976465161ccdbbc7f55a"
     },
     {
       "path": "scripts/test-native-sync.js",
       "bytes": 5668,
-      "sha256": "26e06fe2f59c6f26d5c4d281c89922d9f9bd121502dd65fe9ad2f8f35965d0ff"
+      "sha256": "dabdfb3771b0bc807fdf71c0e06cd6291f8c8d0fced284064d77ff97f4281259"
     },
     {
       "path": "scripts/test-obsidian-link.js",
@@ -1019,8 +1024,8 @@
     },
     {
       "path": "scripts/test-public-boundary.js",
-      "bytes": 4438,
-      "sha256": "3cdfc7a1dddd5f44118ad006a0ddd4ce9da6d6389fbee77dae86a12346c74d14"
+      "bytes": 4481,
+      "sha256": "3c4f73534b4701bdf5ffb1f8779df67fcf181f0df4ec6011fa0042371f18d9c0"
     },
     {
       "path": "scripts/test-queue-device-profile.js",
@@ -1114,8 +1119,8 @@
     },
     {
       "path": "scripts/test-shared-repo-memory.js",
-      "bytes": 5395,
-      "sha256": "cc2ce15c262284bff5ea3f90c65b53257c411c97a9a927e025c92c4a18847de2"
+      "bytes": 5373,
+      "sha256": "6b9b04a22879e754ad82ef41adf5568b17773b22d6cc6079dd4c011d74cef999"
     },
     {
       "path": "scripts/test-skill-eval.js",
@@ -1264,8 +1269,8 @@
     },
     {
       "path": "src/core/analysis-adapters.js",
-      "bytes": 4127,
-      "sha256": "beced20c7e5fc4bcc1642490e9266b0578d8b891c5183aa1724367565ecd692e"
+      "bytes": 4148,
+      "sha256": "98c49785cbfd2c402785fbc0cc5eb7dd5908d4e70809ace682dc50e35a7f48c5"
     },
     {
       "path": "src/core/analysis-context.js",
@@ -1404,8 +1409,8 @@
     },
     {
       "path": "src/core/club-materials/github.cjs",
-      "bytes": 5777,
-      "sha256": "86375a75d9e15aa9f3aa001a3d43479639bfc65fd8259d098b8cb234c6ea2006"
+      "bytes": 5789,
+      "sha256": "7f148184ea51035d61ae5b678f9dbd380d860a59d49db1823f5b0f55603a4c30"
     },
     {
       "path": "src/core/club-materials/hub-service.cjs",
@@ -1491,6 +1496,11 @@
       "path": "src/core/creation-studio.js",
       "bytes": 4592,
       "sha256": "28739189fe0e74b651c31e906da4dd529532f69db5d2a89bf3eceab85cc9e72d"
+    },
+    {
+      "path": "src/core/creation-web/web-kit.js",
+      "bytes": 39590,
+      "sha256": "7bd5534b21d11b1b421e7a975c2a27ed648e90311700845943f916047697d6b5"
     },
     {
       "path": "src/core/creative-model-catalog.js",
@@ -1619,8 +1629,8 @@
     },
     {
       "path": "src/core/downstream.js",
-      "bytes": 15753,
-      "sha256": "5de69f6bb43af00c222e654daaea08b6f6b534763ac6325e696385369c1c5391"
+      "bytes": 15702,
+      "sha256": "2fdc1c5810f9199338d55c3a8796f28ccb2b0b1304b3656915865d0613ad4565"
     },
     {
       "path": "src/core/drive-sync-folder.js",
@@ -1686,6 +1696,21 @@
       "path": "src/core/finetune.js",
       "bytes": 10188,
       "sha256": "ca91beaa8a0557815f38c0e4223282db81ac7c6e12ce6e158514ad4ee8c29aba"
+    },
+    {
+      "path": "src/core/frames/frame-schedule.js",
+      "bytes": 3218,
+      "sha256": "8ca90ccdb500a5701b78ff9d0a72cf5b11e1421d3f0c9f01901c1ed67a123754"
+    },
+    {
+      "path": "src/core/frames/timing-csv.js",
+      "bytes": 11206,
+      "sha256": "a7887e4722b112ad6f4ec1d70852e2632f710694ce7b6d0169e4cf854f8c22a9"
+    },
+    {
+      "path": "src/core/frames/windows-events.js",
+      "bytes": 5624,
+      "sha256": "eb9598211dfc0bb729c6eb2fe0d2d4bcfddaffa3850fd07a68bf9b8bdce96790"
     },
     {
       "path": "src/core/game-identity.js",
@@ -2068,9 +2093,14 @@
       "sha256": "4bfc599f0484429e3c80bad30a8d2e69a06a9ddec036752ef889d2d58151ef8a"
     },
     {
+      "path": "src/core/public-packages.json",
+      "bytes": 594,
+      "sha256": "e2d0fc7bc6de5cd0ba6e899c652d1a23d6230d09d39717b57c79f380a55665ec"
+    },
+    {
       "path": "src/core/public-profile.js",
-      "bytes": 690,
-      "sha256": "995281fcb4d5162fb668a092b7488221c0fc4059f6bf427964b1e7960acdc4cc"
+      "bytes": 701,
+      "sha256": "43c60c37e6e178d5701c2466540b3dfa0cccb0af7bd15ae67b34377a5a1b7f11"
     },
     {
       "path": "src/core/rea-analysis.js",
@@ -2109,8 +2139,8 @@
     },
     {
       "path": "src/core/repository-skills.js",
-      "bytes": 12799,
-      "sha256": "50013f8aeb2dd007d87d73d215e973668a12bad5ccb16e0d326bf911873d6a30"
+      "bytes": 12592,
+      "sha256": "6a180f858cb305310ec66a50e1915141d9e33c322a6919090d8a092f6bf25feb"
     },
     {
       "path": "src/core/repository-update.js",
@@ -2254,13 +2284,13 @@
     },
     {
       "path": "src/core/shared-repo-memory.js",
-      "bytes": 7325,
-      "sha256": "01595c903926b5232c30c816e6fbd1f4e806f6c07bc8b8f945bc16a5300d220e"
+      "bytes": 7053,
+      "sha256": "66591122f40afd463bbf33dc4b87d548b8c5e0e0f7ad15612caf822a6e730a01"
     },
     {
       "path": "src/core/shared-todo-queue.js",
-      "bytes": 12027,
-      "sha256": "125ce8ece55dee74e925382d6b918ccba6526e1ef1496f70b18cecacac0f10e1"
+      "bytes": 11928,
+      "sha256": "2b8e4683f74913118dad0942da73204b8b9f528ff0c145aefaab1e9cb279cb41"
     },
     {
       "path": "src/core/skill-eval.js",
@@ -2419,8 +2449,8 @@
     },
     {
       "path": "src/core/work-table.js",
-      "bytes": 7393,
-      "sha256": "08e8ca3a1a2d75ed2e7f3a7e5e389cade7796566192585f748074addfdf9533f"
+      "bytes": 7372,
+      "sha256": "1ae30a139069f22adf47a1fadf891e48ee3c89fbe2450df6d92ee6082e6040da"
     },
     {
       "path": "src/mcp/analysis-graph-tools.js",
@@ -2594,13 +2624,18 @@
     },
     {
       "path": "ui/index.html",
-      "bytes": 91603,
-      "sha256": "e19eda2d4c8c10e1ef01afc598c5458127af75a3cde7d2a22753806fe4844b7f"
+      "bytes": 97138,
+      "sha256": "f77fb4107a9d0d68e4a4875032af935a9d792f4d6c756acdf8cae5300aea571a"
     },
     {
       "path": "ui/knowledge-graph.css",
       "bytes": 5393,
       "sha256": "6a85076c03969eda38d6609926cbef5e52d970e1bceb007e6981d4918175e94c"
+    },
+    {
+      "path": "ui/offline-analysis.js",
+      "bytes": 7714,
+      "sha256": "52754b68eae55a1530c688887a66665367cf288e753477def00dc252aa11f3e2"
     },
     {
       "path": "ui/panel-navigation.js",
@@ -2614,8 +2649,18 @@
     },
     {
       "path": "ui/public-lite.js",
-      "bytes": 4268,
-      "sha256": "2557b3e8e186b2868002c677e7bc80f8af0efb4a6d0bde6c15202c3aaaa04329"
+      "bytes": 4514,
+      "sha256": "b9f102581835293439682d771991fa38806639a6df920feb5e83009e1cf824a5"
+    },
+    {
+      "path": "ui/public-tools.css",
+      "bytes": 1856,
+      "sha256": "cbfaeda8283f210f68225cbd7ee28358ddf8e5895680dc30f8dc1fdfcd193fab"
+    },
+    {
+      "path": "ui/public-tools.js",
+      "bytes": 2749,
+      "sha256": "c219efb3f6c78195fdec8b4463945b12c98c1e4be3c1b344cd9e975775aaa196"
     },
     {
       "path": "ui/resource-embed.js",
@@ -2759,8 +2804,8 @@
     },
     {
       "path": "ui/tabs/memory.js",
-      "bytes": 5957,
-      "sha256": "09caa27cbb1f6c77eab839a8c37851e86f7f6a9adb11082bc26642f6b37cf61e"
+      "bytes": 5947,
+      "sha256": "02084873882b2187d3fbf4ea8fb52e12f93ab51cb7a8763d5ca37134b1ae25ed"
     },
     {
       "path": "ui/tabs/pipeline-canvas.js",
@@ -2888,7 +2933,7 @@
       "sha256": "5400f0e11e9a8fbba16397d34bd62f3fdbd183d3114aa5f984e070c6f007951a"
     }
   ],
-  "fileCount": 577,
-  "bytes": 6920402,
+  "fileCount": 586,
+  "bytes": 7001845,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }

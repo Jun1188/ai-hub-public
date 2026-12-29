@@ -36,7 +36,7 @@ function github(api){
     return (await api('POST','/git/trees',{base_tree:parent.tree.sha,tree})).sha;
   }
   async function existingPr(branch){
-    const pulls=await api('GET','/pulls?state=all&base='+base+'&head='+encodeURIComponent('Jun1188:'+branch));
+    const pulls=await api('GET','/pulls?state=all&base='+base+'&head='+encodeURIComponent(repo.split('/')[0]+':'+branch));
     const pr=pulls.find(p=>p.head?.repo?.full_name?.toLowerCase()===repo.toLowerCase()&&p.head?.ref===branch&&p.base?.ref===base);
     if(!pr)return null;
     if(!Number.isSafeInteger(pr.number)||pr.number<1)throw Error('invalid_pr');

@@ -110,8 +110,7 @@ function resolveOwnerInbox() {
   const machine = os.hostname().toUpperCase();
   if (!/^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(machine)) throw new Error('Invalid machine id');
   if (process.env.COMPUTERNAME && machine !== process.env.COMPUTERNAME.toUpperCase()) throw new Error('Device identity mismatch');
-  const candidates = configured ? [configured] : ['Codex', 'GitHub'].map(dir =>
-    path.join(os.homedir(), 'Documents', dir, 'codex-shared-context'));
+  const candidates = configured ? [configured] : [];
   for (const root of candidates) {
     // The standalone Windows worker uses the local host only. Never traverse a network or redirected queue path.
     if (!localVolume(root)) continue;

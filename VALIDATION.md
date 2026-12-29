@@ -1,3 +1,9 @@
+## 2.1.1-public.1
+
+See the Public Windows package workflow for the exact revision. The installed-app check uses synthetic inputs for timeline, event totals, site preview generation, stream filtering, frame percentiles and duplicate detection. Real game traces, codecs, interactive saving, upgrades and paid add-ons are outside that check. Only use an installer from a successful run. The installer is unsigned.
+
+## Previous versions
+
 # Validation status
 
 This file is updated from actual release checks. A source snapshot, successful build, isolated profile launch, installed application test and a clean Windows test are distinct evidence.

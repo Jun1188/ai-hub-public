@@ -1,4 +1,26 @@
-# AI Hub Lite
+# AI Hub Lite · Game & Content Analysis
+
+**2.1.1-public.1 · Windows x64 · Free desktop edition**
+
+게임의 프레임이 느려지는 구간과 콘텐츠가 차지하는 용량을 내 PC에서 확인하세요. 첫 화면의 분석 도구에는 로그인, 서버, 결제나 API 키가 필요하지 않습니다.
+
+1. **게임 프레임 분석**에서 내 게임의 PresentMon CSV를 엽니다. 프로세스와 스왑 체인, 시간 단위, 목표 FPS를 선택합니다. P95와 P99는 각각 측정값의 95%, 99%가 그 이하였던 프레임 시간입니다. 상위 5개 구간의 시각은 선택한 첫 행 기준입니다. 원인을 확정하려면 같은 장면에서 조건을 바꿔 다시 측정하세요.
+2. **콘텐츠 용량 분석**에서 이미지, 영상, 오디오 또는 게임 리소스를 선택합니다. 큰 순서로 정렬된 목록에서 해상도, 길이와 바이트가 동일한 사본을 확인합니다. 자동 삭제하지 않습니다. 원본 파일 용량은 런타임 메모리 사용량과 다릅니다.
+3. **요약 JSON 저장**으로 결과를 보관합니다. 파일명, 절대 경로, PID, 스왑 체인 주소, 파일 해시와 원문은 제외합니다. 수치와 상대 시간도 작업 특성을 드러낼 수 있으니 공유 전 검토하세요.
+
+### Supported input
+
+Use a UTF-8 PresentMon export with ProcessID, SwapChainAddress, TimeInSeconds / TimeInMs / CPUStartTime, and FrameTime or MsBetweenPresents. Choose the recorded CPUStartTime unit. Raw QPC or date clocks, ambiguous columns, non-application frame types and non-increasing timestamps are rejected. Limit 16 MiB and 50,000 rows. Percentiles use positive durations and nearest ranks. Results describe submissions, not displayed FPS.
+
+Select up to 500 assets. Duplicate detection compares equal-size files by SHA-256 up to 32 MiB per file and 256 MiB total. Unchecked candidates are counted. Media metadata depends on installed decoder support. The dashboard also provides a static portfolio starter with six section choices, a schedule lower bound calculator and normalized Windows event inspection.
+
+### Editions and privacy
+
+The free desktop package includes the entire current analysis and export workflow. Optional offline design and batch-analysis packs are concepts only. There is no checkout, hosted service, license server or paid entitlement in this version. The package list describes availability only. Future paid content must be distributed separately from the public source. Existing MIT rights are unchanged.
+
+This edition selectively ports the 2.1.1 timing, scheduling, Windows event and web template components onto the isolated Lite application. It excludes private profiles, automation and development history. Older installer checks below apply only to their named versions.
+
+## Desktop capabilities
 
 A public Windows desktop variant of AI Hub. This repository contains the application source rather than only the earlier four safety utilities. It uses a separate application ID and a separate data directory; existing private Hub installations are not imported.
 

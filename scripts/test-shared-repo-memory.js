@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 공유 저장소(codex-shared-context) 메모리 검색 회귀 테스트(shared-repo-memory.js). 실제 저장소 대신 가짜 clone(같은 CLI 계약의
+// 공유 저장소 메모리 검색 회귀 테스트(shared-repo-memory.js). 실제 저장소 대신 가짜 clone(같은 CLI 계약의
 // tools/find_context.py)을 만들어 인자 전달·한글 인코딩·출력 파싱·경로 검증을 확인한다.
 // Python 3가 없는 컴퓨터에서는 건너뛴다(메모리 탭은 그때 "Python 3 필요"를 보여 준다).
 'use strict';

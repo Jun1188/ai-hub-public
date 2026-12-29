@@ -88,7 +88,7 @@ function listen(server) {
     // 실제 사고에서 refreshAuthToken()은 디스크 값을 돌려줬는데도 허브가 거부했다.
     // 원인을 재현할 수 없으니 "갱신이 소용없다"만 흉내 낸다: 갱신을 무력화하고,
     // 재시작 콜백에서만 서버가 새 설정으로 다시 서게 한다.
-    const stuckToken = 'stuck456789abcdef0123456789abcdef01234567';
+    const stuckToken = require('node:crypto').randomBytes(24).toString('hex');
     const realRefresh = config.refreshAuthToken;
     config.refreshAuthToken = () => null; // 읽기 실패와 같은 취급 → 캐시 유지 + 거절
     writeTokenToDisk(stuckToken);

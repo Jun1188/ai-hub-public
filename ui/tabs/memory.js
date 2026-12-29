@@ -82,7 +82,7 @@ async function refreshSharedMemory() {
       ? `저장소: <code>${esc(s.root)}</code>` +
         (s.head ? ` · ${esc(s.head.commit)} ${esc(s.head.date)} ${esc(s.head.subject)}` : '') +
         (s.python ? '' : ' · <span class="warn">Python 3가 없어 검색할 수 없습니다</span>')
-      : '<span class="warn">codex-shared-context clone을 찾지 못했습니다.</span> 아래에서 위치를 지정하세요.';
+      : '<span class="warn">공유 저장소을 찾지 못했습니다.</span> 아래에서 위치를 지정하세요.';
     if (!$('smem-repo').value && s.configured) $('smem-repo').value = s.configured;
   } catch (e) { $('smem-status').textContent = e.message; }
 }

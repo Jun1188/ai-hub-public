@@ -12,10 +12,7 @@ const busy = new Set();
 async function repository() {
   const cfg = require('./config').load();
   const configured = cfg.sharedContext?.repoPath;
-  const candidates = configured ? [configured] : require('./public-profile').enabled ? [] : [
-    path.join(os.homedir(), 'Documents', 'Codex', 'codex-shared-context'),
-    path.join(os.homedir(), 'Documents', 'GitHub', 'codex-shared-context'),
-  ];
+  const candidates = configured ? [configured] : [];
   for (const candidate of candidates) {
     try {
       const root = await io.realpath(candidate);
@@ -24,7 +21,7 @@ async function repository() {
       return { root, catalog, skillsRoot: path.join(root, 'skills') };
     } catch (error) { if (!['ENOENT','ENOTDIR'].includes(error.code)) throw error; }
   }
-  throw new Error('공유 저장소를 찾지 못했습니다. 메모리 탭에서 codex-shared-context clone 경로를 설정하세요.');
+  throw new Error('공유 저장소를 찾지 못했습니다. 메모리 탭에서 공유 저장소 경로를 설정하세요.');
 }
 
 // 스킬 색인과 같은 앞머리 읽기를 쓴다 — 이전 정규식은 `description: >`(접은 여러 줄)를 빈 설명으로 읽어 그래프의 스킬 용도가 비었다.

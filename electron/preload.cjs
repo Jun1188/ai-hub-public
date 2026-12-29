@@ -7,6 +7,9 @@ const invoke = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
 
 contextBridge.exposeInMainWorld('hub', {
   status: invoke('status'),
+  portfolio: invoke('publicTools:portfolio'),
+  schedule: invoke('publicTools:schedule'),
+  eventsCsv: invoke('publicTools:events'),
   todoDoneView: invoke('todoDone:view'),
   todoFollowupView: invoke('todoDone:followups'),
   todoDonePlan: invoke('todoDone:plan'),

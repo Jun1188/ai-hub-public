@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; media-src 'self' data: blob:; font-src 'self' data:; frame-src 'self' about: https://embed.figma.com http://127.0.0.1:* http://localhost:*" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; frame-src 'self' about: https://embed.figma.com http://127.0.0.1:* http://localhost:*" />
   <title>ai-hub</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="pipeline-graph.css" />
@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="vendor/grapesjs/grapes.min.css" />
   <link rel="stylesheet" href="creation-studio.css" />
   <link rel="stylesheet" href="resource-hub.css" />
+  <link rel="stylesheet" href="public-tools.css" />
 </head>
 <body>
   <header>
@@ -83,6 +84,66 @@
 
     <!-- ============ 대시보드 ============ -->
     <section id="tab-dashboard" class="tab active">
+      <div id="lite-home">
+        <small>AI HUB LITE　/　FREE</small>
+        <h1>게임과 콘텐츠 분석</h1>
+        <p>내 파일을 이 기기에서 분석합니다. 저장하는 요약에는 파일명과 경로가 포함되지 않습니다.</p>
+        <div class="lite-actions lite-primary">
+          <button aria-controls="lite-game" aria-expanded="false"><small>01　PERFORMANCE</small><strong>게임 프레임 분석</strong><span>PresentMon CSV에서 느린 구간과 목표 FPS 초과 시간 확인</span></button>
+          <button aria-controls="lite-media" aria-expanded="false"><small>02　ASSETS</small><strong>콘텐츠 용량 분석</strong><span>이미지·영상·오디오의 크기와 중복 파일 확인</span></button>
+        </div>
+        <div id="lite-game" class="lite-panel" hidden>
+          <label>내 Windows 게임의 PresentMon CSV · 16 MiB / 50,000행 이내 <input type="file" accept=".csv" id="lite-log"></label>
+          <label>프로세스와 스왑 체인 <select id="lite-stream"></select></label>
+          <label id="lite-unit-label" hidden>CPUStartTime 단위 <select id="lite-unit"><option value="ms">밀리초</option><option value="s">초</option></select></label>
+          <label>목표 FPS <input id="lite-fps" type="number" min="1" max="1000" value="60"></label>
+          <button id="lite-measure" disabled>프레임 분석</button>
+          <output id="lite-game-output"></output>
+        </div>
+        <div id="lite-media" class="lite-panel" hidden>
+          <label>콘텐츠 파일 선택 · 최대 500개 <input type="file" multiple id="lite-files"></label>
+          <p>PNG, JPEG, WebP, MP4, WebM, WAV, MP3는 지원되는 경우 해상도 또는 재생 시간을 읽습니다. 다른 형식은 크기와 중복 여부를 확인합니다.</p>
+          <button id="lite-inspect" disabled>콘텐츠 분석</button>
+          <output id="lite-media-output"></output>
+        </div>
+        <h2>제작과 상세 진단</h2>
+        <div class="lite-actions">
+          <button aria-controls="lite-web" aria-expanded="false"><small>03　WEB</small><strong>포트폴리오 만들기</strong><span>예제 사이트를 편집하고 HTML로 저장</span></button>
+          <button aria-controls="lite-frame" aria-expanded="false"><small>04　FRAME</small><strong>프레임 일정 분석</strong><span>완료 시간을 결정한 작업 경로 찾기</span></button>
+          <button aria-controls="lite-events" aria-expanded="false"><small>05　TRACE</small><strong>Windows 이벤트 분석</strong><span>프로세스별 읽기와 쓰기 집계</span></button>
+        </div>
+        <div id="lite-web" class="lite-panel" hidden>
+          <p>예제 전시 내용을 바탕으로 정적 사이트를 만듭니다. 저장 후 HTML에서 예시 문구와 연락처를 바꿔 주세요.</p>
+          <label>사이트 제목 <input id="lite-name" maxlength="40" value="여백의 지형"></label>
+          <label>추가 섹션 <select id="lite-block"><option value="feature">프로젝트 조명</option><option value="timeline">연혁</option><option value="quote">인용</option><option value="palette">색과 재료</option><option value="figures">숫자 기록</option><option value="credits">크레딧</option></select></label>
+          <button id="lite-render">미리보기</button> <button id="lite-save" class="primary">새 폴더에 저장</button>
+          <output id="lite-web-result"></output>
+          <iframe id="lite-preview" hidden sandbox="" tabindex="-1" title="사이트 첫 페이지 미리보기"></iframe>
+        </div>
+        <div id="lite-frame" class="lite-panel" hidden>
+          <p>시작 순으로 한 행에 시작·종료 시간(µs), 레인 번호, 시작 가능 시간(µs), 선행 행 목록을 입력하세요. 행 번호는 0부터 시작합니다. 계산값은 이론적 하한입니다.</p>
+          <label>작업 배열 · 최대 4,096행<textarea id="lite-rows" maxlength="1048576" rows="5" spellcheck="false">[
+  [0,4200,0,0,[]],
+  [500,2500,1,0,[]],
+  [6200,8300,1,0,[0]]
+]</textarea></label>
+          <button id="lite-analyze" class="primary">일정 계산</button><output id="lite-frame-result"></output>
+        </div>
+        <div id="lite-events" class="lite-panel" hidden>
+          <p>한 프로세스의 정규화된 이벤트를 시간순으로 붙여 넣으세요. 예제의 열 이름과 순서를 유지하세요.</p>
+          <label>프로세스 ID <input type="number" id="lite-pid" min="1" value="42"></label>
+          <label>이벤트 CSV · 최대 4 MiB<textarea id="lite-csv" maxlength="4194304" rows="4" spellcheck="false">ProcessId,ThreadId,TimeUs,DurationUs,Operation,Bytes
+42,1,0,120,Read,4096
+42,2,190,20,Write,512</textarea></label>
+          <button id="lite-read" class="primary">이벤트 집계</button><output id="lite-csv-result"></output>
+        </div>
+        <div class="lite-links">
+          <button data-go="memory">로컬 메모리</button><button data-go="source">소스 분석</button><button data-go="debugging">디버깅</button>
+        </div>
+        <details class="lite-panel"><summary>무료판과 추가 팩</summary>
+          <div id="lite-packages"></div><p>추가 팩은 유료화 검토 단계입니다. 현재 구매나 결제는 없으며 기본 도구는 계정 없이 사용할 수 있습니다.</p>
+        </details>
+      </div>
       <div class="card">
         <h2>로컬 자원 모니터 <span class="hint">프로세스마다 PID와 점유를 재고, 줄의 상세 · 렌더 병목 단추로 디버깅 측정을 이어서 시작합니다</span></h2>
         <div id="resource-snapshot" class="statusline" aria-live="polite">측정 대기</div>
@@ -579,7 +640,7 @@
           <button id="sym-scan" class="small primary">심볼 스캔</button>
         </div>
         <label>해설 문서 경로 <span class="hint">— 선택. 마크다운 트리를 함께 훑어 "이 심볼을 다루는 해설"을 이어 줍니다. 여러 개면 줄바꿈으로 구분.</span></label>
-        <textarea id="sym-notes" rows="2" placeholder="예: C:\Users\me\Documents\GitHub\unreal_source_explained"></textarea>
+        <textarea id="sym-notes" rows="2" placeholder="예: 엔진 소스 폴더"></textarea>
         <div id="sym-list" class="hint"></div>
         <div class="row" style="margin-top:8px">
           <select id="sym-map" style="flex:0 0 220px"></select>
@@ -914,7 +975,7 @@
 <div class="pg-actions"><button id="api-save">연결·키 암호화 저장</button><button id="api-new">새 연결</button><button id="club-start">동아리 봇 대상 확인·시작</button><button id="club-stop">동아리 봇 중지·권한 해제</button><button id="api-refresh">연결 상태 조회</button></div><p id="api-result" aria-live="polite"></p>
 <p>주소를 바꾸려면 새 연결 ID를 사용합니다. 경로·메서드·본문은 api-request 실행 단계나 AI의 api_call에서 지정합니다. 명세는 허용 경로 안의 작업만 최대 1000개로 줄여 이 PC에 두고, 받기에 실패하면 이전 목록을 유지합니다. OAuth·서명 인증·바이너리 업로드는 지원하지 않습니다.</p>
 </details>
-<details id="device-key-panel" class="pg-workspace">
+<details hidden id="device-key-panel" class="pg-workspace">
 <summary>다른 PC에 Discord·Gemini 키 배정</summary>
 <p>수신 PC에서 요청 카드를 만들어 발신 PC에 전달합니다. 두 PC의 지문은 파일과 다른 경로로 확인하세요.</p>
 <div><strong>이 PC의 기기 지문</strong> <button id="device-key-show">지문 보기</button><p><code id="device-key-identity" style="overflow-wrap:anywhere"></code></p></div>
@@ -1029,6 +1090,8 @@
   <script src="tabs/resource-hub.js"></script>
   <script src="tabs/herdr.js"></script>
   <script src="public-lite.js"></script>
+  <script src="public-tools.js"></script>
+  <script type="module" src="offline-analysis.js"></script>
   <script src="boot.js"></script>
 </body>
 </html>

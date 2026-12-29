@@ -20,6 +20,7 @@
  */
 
 const DOMAINS = [
+  require('./public-tools'),
   require('./hub-memory'),
   require('./automation'),
   require('./source-analysis'),
@@ -61,7 +62,7 @@ function registerAll(ctx) {
 
 function dispatch(channel,event,getWindow,handler,args) {
   const invoke=()=>require('../../src/core/caller').run({via:'gui'},()=>handler(...args));
-  if (!['deviceKey:','studio:','herdr:','todoDone:'].some(prefix=>channel.startsWith(prefix))) return invoke();
+  if (!['publicTools:', 'deviceKey:','studio:','herdr:','todoDone:'].some(prefix=>channel.startsWith(prefix))) return invoke();
   const index=require('node:path').join(__dirname,'..','..','ui','index.html');
   return require('./device-key-delivery').withTrustedFrame(event,getWindow,require('node:url').pathToFileURL(index).href,invoke);
 }

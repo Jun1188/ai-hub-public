@@ -308,6 +308,7 @@ handle('status', async () => {
       url: `http://127.0.0.1:${cfg.hub.httpPort}/mcp`,
     },
     targets: publicProfile.enabled ? [] : registrar.status(),
+    packages: require('../src/core/public-packages.json').packages,
     dataDir: hubDataDir(),
     appRoot: appRoot(),
     version: app.getVersion(),

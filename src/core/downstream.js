@@ -325,7 +325,7 @@ function presets() {
       name: 'unity-mcp',
       label: 'Unity (MCP for Unity, 기본값)',
       spec: { type: 'http', url: 'http://127.0.0.1:8080/mcp', enabled: true },
-      note: 'Unity 에디터에서 MCP for Unity 플러그인이 실행 중이어야 합니다. 참고: https://github.com/Jun1188/UnityForMCP.git',
+      note: 'Unity 에디터에서 MCP for Unity 플러그인이 실행 중이어야 합니다.',
     });
   }
   if (!found.some((f) => /unreal/i.test(f.name))) {

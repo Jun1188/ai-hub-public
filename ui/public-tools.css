@@ -1,0 +1,24 @@
+#lite-home {max-width:1180px;margin:0 auto 22px;padding:12px 0;color:var(--text)}
+#lite-home h1 {font-size:clamp(23px,3vw,34px);letter-spacing:-.04em;margin:8px 0 18px}
+#lite-home small {color:var(--accent2);font-weight:650;letter-spacing:.1em}
+.lite-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.lite-actions button {background:var(--panel);border:1px solid var(--border);padding:20px;text-align:left;white-space:normal;border-radius:14px;color:var(--text)}
+.lite-actions button:is(:hover,[aria-expanded=true]) {background:#1c3032;border-color:var(--accent2)}
+.lite-actions strong {display:block;font-size:18px;margin:16px 0 6px}
+#lite-home p,.lite-actions span {color:#b7c1d1;line-height:1.7}
+#lite-home :focus-visible {outline:2px solid var(--accent2);outline-offset:3px}
+.lite-panel {padding:20px;background:var(--panel);border-radius:12px;margin-top:12px}
+.lite-panel label {display:block;margin:12px 0}
+.lite-panel textarea {display:block;width:100%;font:14px/1.6 Consolas,monospace;margin-top:6px}
+.lite-panel output {display:block;overflow-wrap:anywhere;color:var(--accent2);margin-top:12px}
+#lite-preview {width:100%;height:430px;border:0;margin-top:12px;pointer-events:none}
+.lite-links {display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.lite-primary {margin:18px 0}
+.lite-primary button {background:linear-gradient(115deg,#173431,#182429)}
+.lite-primary button+button {background:linear-gradient(115deg,#222f4d,#1b2130)}
+#lite-home h2 {margin:24px 0 10px;font-size:16px}
+#lite-home output {white-space:pre-line;line-height:1.75}
+#lite-home output button {display:block;margin-top:10px}
+#lite-home output ol {max-height:260px;overflow:auto;padding-left:2.5em;color:var(--text)}
+#lite-home output li {padding:5px 0;border-bottom:1px solid var(--border)}
+#lite-home select {max-width:100%}

@@ -1,4 +1,4 @@
-// Hub side of the shared work table (codex-shared-context tools/work_table.py). The Hub only queues events: one file per
+// Hub side of the shared work table (tools/work_table.py). The Hub only queues events: one file per
 // event in ~/.agent-work/inbox.d, written then renamed so a reader never sees half a file; the Python tool folds
 // them into the table that harness hooks inject. Local disk only (never the synced folder, rule 1). Rows carry kinds, worker
 // names, counts and scrubbed short titles, never task text, file contents or session ids.

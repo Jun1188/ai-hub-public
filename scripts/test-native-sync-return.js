@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { create } = require('../src/core/native-sync');
 const fixtures = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-native-sync-return-'));
-const id = '9cdbeab9-254c-4df4-ae66-099661e8eb0b';
+const id = '00000000-0000-4000-8000-000000000004';
 let serial = 0, passed = 0;
 function fixture({ options = {}, receipt = {}, state = {}, throws = false } = {}) {
   const root = path.join(fixtures, String(++serial));

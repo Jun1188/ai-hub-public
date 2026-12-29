@@ -1,4 +1,4 @@
-// 공유 저장소(codex-shared-context)의 메모리·로그·skill·문서를 Hub 메모리 탭에서 찾아본다.
+// 공유 저장소의 메모리·로그·skill·문서를 Hub 메모리 탭에서 찾아본다.
 //
 // 왜: Hub 로컬 메모리(memory.js)는 PC마다 따로 쌓이는 학습 노트용이고, 여러 PC·AI가 함께
 // 쓰는 지식의 원본은 공유 저장소다. 둘이 이어져 있지 않아 메모리 탭이 07-17 메모 하나로
@@ -37,10 +37,7 @@ function isRepo(dir) {
 }
 
 function candidates(configured) {
-  const home = os.homedir();
-  if (require('./public-profile').enabled) return configured ? [configured] : [];
-  return [configured, path.join(home, 'Documents', 'GitHub', 'codex-shared-context'),
-    path.join(home, 'Documents', 'Codex', 'codex-shared-context')].filter(Boolean);
+  return configured ? [configured] : [];
 }
 
 function configuredPath(deps) {
@@ -128,7 +125,7 @@ async function search(query, { kinds = KINDS, limit = 8 } = {}, deps = {}) {
 /** 기기 전용 clone 경로 지정. 빈 값이면 자동 찾기로 돌아간다. */
 function setRepo(dir, deps = {}) {
   const value = String(dir || '').trim();
-  if (value && !isRepo(value)) throw new Error('codex-shared-context clone 폴더가 아닙니다(tools/find_context.py와 AGENTS.md가 있어야 합니다).');
+  if (value && !isRepo(value)) throw new Error('공유 저장소 폴더가 아닙니다(tools/find_context.py와 AGENTS.md가 있어야 합니다).');
   (deps.config || require('./config')).setLocalOnly('sharedContext.repoPath', value);
   return status(deps);
 }

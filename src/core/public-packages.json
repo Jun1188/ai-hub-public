@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "edition": "free",
+  "packages": [
+    {
+      "id": "local-core",
+      "name": "기본 도구",
+      "status": "included",
+      "description": "게임 성능과 콘텐츠 분석, 요약 저장, 웹 템플릿과 섹션 6종"
+    },
+    {
+      "id": "design-pack",
+      "name": "디자인 팩",
+      "status": "planned",
+      "description": "추가 웹 템플릿과 섹션 모음"
+    },
+    {
+      "id": "batch-pack",
+      "name": "분석 팩",
+      "status": "planned",
+      "description": "여러 측정 파일 일괄 처리와 결과 비교"
+    }
+  ]
+}

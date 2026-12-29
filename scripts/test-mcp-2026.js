@@ -80,7 +80,7 @@ async function rawDiscover() {
     check('legacy: User-Agent product', usage.snapshot().offload_wait?.clients['ua:legacy-ua-test'] === 1, JSON.stringify(usage.snapshot().offload_wait));
     console.log('5) agy root conversation id from tools/call _meta (attribution key only)');
     const KEY = 'antigravity.google/root_conversation_id';
-    const convA = '8c436276-4408-4e30-9fa0-a93bfb454eb3', convB = '93D49530-BA7F-4A4C-B9E4-FF43DD1DC4C2'; // UUID 모양 더미
+    const convA = '00000000-0000-4000-8000-000000000006', convB = '00000000-0000-4000-8000-000000000007'; // UUID 모양 더미
     const withMeta = (id) => ({ ...unknownJob, _meta: { [KEY]: id } });
     const agyModern = await connect({ mode: 'auto' });
     await agyModern.callTool(withMeta(convA)).catch(() => {});

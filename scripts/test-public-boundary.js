@@ -12,7 +12,7 @@ for(const name of ['tabs/followup-queue.js','tabs/done-queue.js']) assert.equal(
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(),'aihub-public-boundary-'));
 const home = path.join(fixture,'home'), roaming = path.join(fixture,'roaming');
 fs.mkdirSync(path.join(roaming,'ai-hub'),{recursive:true});
-fs.mkdirSync(path.join(home,'Documents','Codex','codex-shared-context'),{recursive:true});
+fs.mkdirSync(path.join(home,'Documents','example-repo'),{recursive:true});
 fs.writeFileSync(path.join(roaming,'ai-hub','config.local.json'), JSON.stringify({hub:{authToken:'SYNTHETIC-PRIVATE-TOKEN',profile:'full'},share:{enabled:true}}));
 fs.mkdirSync(home,{recursive:true});
 fs.writeFileSync(path.join(home,'.claude.json'), JSON.stringify({mcpServers:{private:{url:'http://example.invalid/mcp'}}}));
@@ -39,7 +39,7 @@ const program = `
    tokenWasReused: cfg.hub.authToken === 'SYNTHETIC-PRIVATE-TOKEN',
    bootstrap: require('./src/core/shared-agent-context').manifest(),
    sharedRepo: require('./src/core/shared-repo-memory').repoRoot(),
-   privateRoutes: ['registrar:register','conn:register','share:syncNow','share:pickDir','update:sync','update:enroll','profile:repositoryAutoUpdateSet'].map(name=>publicProfile.allowed(name)),
+   privateRoutes: ['deviceKey:export','deviceKey:receive','deviceKey:sources','registrar:register','conn:register','share:syncNow','share:pickDir','update:sync','update:enroll','profile:repositoryAutoUpdateSet'].map(name=>publicProfile.allowed(name)),
    localRoutes: ['status','mem:save','mem:list','herdr:status','profile:features'].map(name=>publicProfile.allowed(name)),
    queueInvocations,queueErrors
  }));

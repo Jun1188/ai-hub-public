@@ -5,8 +5,8 @@ document.title = 'AI Hub Lite';
 document.querySelector('.logo').textContent = 'AI Hub Lite';
 const banner = document.createElement('p');
 banner.className = 'hint';
-banner.style.cssText = 'margin:12px 20px;padding:12px;border:1px solid #343b4b;border-radius:8px';
-banner.textContent = '공개 경량판 · 기기 상태, 로컬 메모리와 소스 분석을 사용합니다. 외부 연결·MCP 서버·동기화는 기본으로 꺼져 있습니다.';
+banner.style.cssText = 'margin:6px 20px;color:#b7c1d1';
+banner.textContent = '공개 경량판 · 독립 프로필 · 외부 연결과 자동 공유는 기본으로 꺼져 있습니다.';
 document.querySelector('main').before(banner);
 
 for (const id of ['lm-status','hub-status','dash-downstream','auto-enabled','update-status','media-panel']) {
@@ -19,7 +19,7 @@ for (const id of ['set-repo-update','share-dir']) document.getElementById(id)?.c
 const statusCard = document.createElement('div');
 statusCard.className = 'card';
 const heading = document.createElement('h2');
-heading.textContent = '이 기기의 공개 경량판';
+heading.textContent = '기기 상태';
 const state = document.createElement('p');
 state.setAttribute('role','status');
 const refresh = document.createElement('button');
@@ -37,6 +37,14 @@ async function publicDashboard() {
   try {
     const result = await call(window.hub.status);
     publicDataDir = result.dataDir;
+    const list = document.getElementById('lite-packages');
+    if (!list.childElementCount) {
+      for (const pack of result.packages) {
+        const item = document.createElement('p');
+        item.textContent = (pack.status === 'included' ? '무료 · ' : '검토 중 · ') + pack.name + ' — ' + pack.description;
+        list.append(item);
+      }
+    }
     state.textContent = `버전 ${result.version} · 독립 프로필 · MCP ${result.hub.running ? '실행 중' : '꺼짐'} · 자동 공유 꺼짐`;
     await refreshResourceSnapshot();
   } catch (error) { state.textContent = '상태 조회 실패: ' + error.message; }

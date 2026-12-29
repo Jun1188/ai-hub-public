@@ -47,13 +47,13 @@ const proc = (p, n, extra = {}) => ({ p, pp: 0, n, c: 0, m: 50e6, r: 0, w: 0, vd
   check('Live Coding failure', lc.kind === 'live-coding' && lc.failed && lc.stage === 'compile error');
 
   // Unity log lines (6000.3 Editor.log)
-  parse('unity', '[Worker1] Start importing Assets/Art/Rock.prefab using Guid(8fd42c15ddc11d508705acb334c4ffe5) (PrefabImporter)');
-  const imp = parse('unity', "[Worker1]  -> (artifact id: '8fd42c15ddc11d508705acb334c4ffe5') in 2.5 seconds");
-  parse('unity', "[Worker2]  -> (artifact id: '1b8f8382c3b04fc34f11ea6f1b60b782') in 0.0978414 seconds");
+  parse('unity', '[Worker1] Start importing Assets/Art/Rock.prefab using Guid(' + 'a'.repeat(32) + ') (PrefabImporter)');
+  const imp = parse('unity', "[Worker1]  -> (artifact id: '" + "a".repeat(32) + "') in 2.5 seconds");
+  parse('unity', "[Worker2]  -> (artifact id: '" + "b".repeat(32) + "') in 0.0978414 seconds");
   check('slow import becomes an event, fast ones only count', imp.kind === 'import' && imp.asset === 'Assets/Art/Rock.prefab' && imp.ms === 2500 && imp.worker === 1);
   const reload = parse('unity', 'Domain Reload Profiling: 10195ms');
   for (const l of ['\tBeginReloadAssembly (8191ms)', '\t\tLoadAssemblies (8162ms)', '\tAnalyzeDomain (803ms)', '\tRebuildCommonClasses (470ms)', '\tExecutionOrderSort (0ms)', '\tinitialDomainReloadingComplete (259ms)']) parse('unity', l);
-  parse('unity', 'Asset Pipeline Refresh (id=fbc6fb96d0e65024884fef92c6139716): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)');
+  parse('unity', 'Asset Pipeline Refresh (id=' + 'c'.repeat(32) + '): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)');
   check('domain reload keeps Unity\'s own top phases', reload.ms === 10195 && reload.phases.length === 4 && reload.phases[0].phase === 'BeginReloadAssembly');
   const tundra = parse('unity', '*** Tundra build failed (13.15 seconds), 61 items updated, 61 evaluated');
   parse('unity', 'Compiling shader "Hidden/CoreSRP/CoreCopy" pass "" (fp)');
