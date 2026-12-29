@@ -1,5 +1,18 @@
 'use strict';
 
+const external={renderer:0,nodeHttp:0,nodeFetch:0};
+function local(host) {
+  return ['127.0.0.1','localhost','::1','[::1]'].includes(host);
+}
+function observeNode(){
+  const dc=require('node:diagnostics_channel');
+  dc.subscribe('http.client.request.start',({request})=>{
+    if (!local(request.host)) external.nodeHttp++;
+  });
+  dc.subscribe('undici:request:create',({request})=>{
+    if (!URL.canParse(request.origin) || !local(new URL(request.origin).hostname)) external.nodeFetch++;
+  });
+}
 // Opt-in release CI observation. Normal launches do not enable this path.
 function attach({app,window,config}) {
   const target = process.env.AIHUB_PUBLIC_VALIDATION;
@@ -8,6 +21,12 @@ function attach({app,window,config}) {
   const path = require('node:path');
   if (!path.isAbsolute(target)) throw new Error('Validation report requires an absolute path');
   const errors=[];
+  window.webContents.session.webRequest.onBeforeRequest((details,done)=>{
+    const url=new URL(details.url);
+    const cancel=/^(https?|wss?):$/.test(url.protocol) && !local(url.hostname);
+    if(cancel) external.renderer++;
+    done({cancel});
+  });
   window.webContents.on('console-message',(...args)=>{
     const item=typeof args[0]==='object'&&'level' in args[0] ? args[0] : {level:args[1],message:args[2]};
     if(item.level===3||item.level==='error') errors.push(String(item.message).slice(0,300));
@@ -68,14 +87,14 @@ function attach({app,window,config}) {
         const endpoints=await window.hub.netUrls();
         const isolation=config.ok && endpoints.ok && !('authToken' in config.data.hub) && !('token' in endpoints.data)
           && config.data.hub.requireAuth && !config.data.hub.lanAccess && endpoints.data.urls.length===1;
-        return {web,frame,csv,timing,assets,isolation,restored:restored.length===Object.keys(pages).length,packages:el('packages').childElementCount===3};
+        return {sandbox:window.hub.sandboxed===true && typeof window.require==="undefined",web,frame,csv,timing,assets,isolation,restored:restored.length===Object.keys(pages).length,packages:el('packages').childElementCount===3};
       })()`);
-      report={version:app.getVersion(),ui,errors,defaults:{mcp:cfg.hub.enabled,share:cfg.share.enabled,update:cfg.update.autoCheck,profile:cfg.hub.profile},dataDirectoryName:path.basename(require('../src/core/paths').hubDataDir()),screenshotSize:screenshot.getSize(),environment:process.env.GITHUB_ACTIONS==='true'?'fresh-github-windows-runner':'local-windows-isolated-profile',limits:'Installed-app launch/paint observation; interactive use, real providers and physical-device behavior are separate.'};
-      report.pass=Object.values(ui.localTools).every(Boolean)&&ui.publicBanner&&ui.dashboardReady&&ui.queueTabs&&ui.title==='AI Hub Lite'&&errors.length===0&&cfg.hub.enabled===false&&cfg.share.enabled===false;
+      report={external,version:app.getVersion(),ui,errors,defaults:{mcp:cfg.hub.enabled,share:cfg.share.enabled,update:cfg.update.autoCheck,profile:cfg.hub.profile},dataDirectoryName:path.basename(require('../src/core/paths').hubDataDir()),screenshotSize:screenshot.getSize(),environment:process.env.GITHUB_ACTIONS==='true'?'fresh-github-windows-runner':'local-windows-isolated-profile',limits:'Installed-app launch/paint observation; interactive use, real providers and physical-device behavior are separate.'};
+      report.pass=Object.values(external).every(n=>n===0)&&!cfg.update.autoCheck&&Object.values(ui.localTools).every(Boolean)&&ui.publicBanner&&ui.dashboardReady&&ui.queueTabs&&ui.title==='AI Hub Lite'&&errors.length===0&&cfg.hub.enabled===false&&cfg.share.enabled===false;
     } catch(error) {report={pass:false,error:error.message};}
     fs.mkdirSync(path.dirname(target),{recursive:true});
     fs.writeFileSync(target,JSON.stringify(report,null,2));
     app.exit(report.pass?0:1);
   },2000));
 }
-module.exports={attach};
+module.exports={attach,observeNode};

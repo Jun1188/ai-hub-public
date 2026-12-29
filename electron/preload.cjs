@@ -6,6 +6,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const invoke = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
 
 contextBridge.exposeInMainWorld('hub', {
+  sandboxed: process.sandboxed === true,
   status: invoke('status'),
   portfolio: invoke('publicTools:portfolio'),
   schedule: invoke('publicTools:schedule'),

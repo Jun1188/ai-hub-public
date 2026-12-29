@@ -19,11 +19,20 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Check production and build advisories
+        run: |
+          npm audit --omit=dev --audit-level=low
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm audit --audit-level=high
       - name: Install locked build dependencies
         run: npm ci --no-audit --no-fund
       - name: Check public boundaries and adapter
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           npm run test:public
+          node scripts/test-external-connections.js
+          node scripts/test-sanitize-policy.js
+          node scripts/test-mcp-http.js
           node scripts/test-herdr-adapter.js
           node scripts/test-todo-done-view.js
           node scripts/test-herdr-sync.js
@@ -52,7 +61,7 @@ jobs:
           if(@($setup).Count -ne 1){throw 'Expected one public Setup.'}
           ./scripts/verify-public-install.ps1 -Setup $setup.FullName -OutputRoot "$env:RUNNER_TEMP/public-install-check"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: success()
         with:
           name: public-windows-package
           retention-days: 14

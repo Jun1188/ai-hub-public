@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.1.1-public.2",
+  "version": "2.1.1-public.3",
   "files": [
     {
       "path": ".gitattributes",
@@ -9,8 +9,8 @@
     },
     {
       "path": ".github/workflows/public-windows.yml",
-      "bytes": 2568,
-      "sha256": "6191f8bcaa315a9ae1e60f400038580209404c33a51afecf749aaa915316f699"
+      "bytes": 2974,
+      "sha256": "f192e45100daa986c9121ae4a96102f4d0ee64724094df5df5c316a2f7c4ae07"
     },
     {
       "path": ".gitignore",
@@ -45,12 +45,12 @@
     {
       "path": "THIRD-PARTY-NOTICES.md",
       "bytes": 1787,
-      "sha256": "4c4255d2ce2c994eaf04c886618a6b4e7cade58643c7b4a8da757708274550c9"
+      "sha256": "ea45dcf52e7340cdd2bd48536cdc1dc833c4893502f526cb31ba087ed4ae461e"
     },
     {
       "path": "THIRD-PARTY-NPM.json",
-      "bytes": 10450,
-      "sha256": "0cfa0af8f75858d030a60daedbf1dad4b76c7e9f0902524eec5dea6dbaac80c5"
+      "bytes": 10236,
+      "sha256": "e435cd0ffbacf1398de67fd6b8b76e950fa9a3f8d8bad6578c94cfcaa325b08f"
     },
     {
       "path": "VALIDATION.md",
@@ -169,8 +169,8 @@
     },
     {
       "path": "electron/ipc/register-handlers.js",
-      "bytes": 2977,
-      "sha256": "17de52c73edd390e9874a34aa59b2ae6bec5cfceb3c51c0b9cc010ee25686b94"
+      "bytes": 3107,
+      "sha256": "17fcf20071f906b1371b086f2d5e721bf71a510a87bef0b99b5319f0ad5e7eff"
     },
     {
       "path": "electron/ipc/resource-hub.js",
@@ -204,23 +204,23 @@
     },
     {
       "path": "electron/main.js",
-      "bytes": 37913,
-      "sha256": "6ad8c924d56b59d2f11c598f449d063290c681d5d1bde39e1d4e2857406a4510"
+      "bytes": 38180,
+      "sha256": "c1a1370747337d3ce2ffc1f05a5aee39ad93f02c618eefb944909e94fb4497c3"
     },
     {
       "path": "electron/preload.cjs",
-      "bytes": 14159,
-      "sha256": "85fe1f1052d7eda950ffd906425a86e678c515493abd1b3db7d99fb75390380f"
+      "bytes": 14200,
+      "sha256": "4040ec842b2b4cc5cf7da45bc9863356e6abe56cf2f53fba11e3d30688337339"
     },
     {
       "path": "electron/public-startup.js",
-      "bytes": 412,
-      "sha256": "13211e07ce18894134fe225f08e7e58bc0e048f30549933cd3d798ceda011cbc"
+      "bytes": 500,
+      "sha256": "f374dd21b4289a56f79a0883f292a34de821784d14ce94370cd44470b8366045"
     },
     {
       "path": "electron/public-validation.js",
-      "bytes": 5456,
-      "sha256": "5dded39832e693d428245db92ab26b3a0298edfa8379c26c91c14452e66555c7"
+      "bytes": 6364,
+      "sha256": "c595dcc059435b2555adf97c3b623423a9fc81d1c86ce1b3a578998c525df2ae"
     },
     {
       "path": "electron/startup.js",
@@ -239,13 +239,13 @@
     },
     {
       "path": "package-lock.json",
-      "bytes": 221705,
-      "sha256": "0b2eb09dd86bf518f525a24862b4b388658cbe48dd49ce6879f7019cc3fe1a0c"
+      "bytes": 168229,
+      "sha256": "8e757793109b45113b5c939a6e2919137710d8a10e9d889ece2482a269868758"
     },
     {
       "path": "package.json",
-      "bytes": 2680,
-      "sha256": "8790344b9f0178d8fd9476811b3d91940c12327edd4e6a12a485553431e87ce5"
+      "bytes": 2715,
+      "sha256": "24420edf974b0704a801b0f2331c39ff838336ff5c87c48822322ce2c69cbc1f"
     },
     {
       "path": "public-profile.json",
@@ -280,12 +280,12 @@
     {
       "path": "resources/runtime/LICENSE-node.txt",
       "bytes": 157609,
-      "sha256": "5888dbb9a1d2b18f2c3e6c5f6af1b39de658372b402a0577b002777f14c62ace"
+      "sha256": "0d3371e921ea91519c5fb046f169eb2fb3ac3a9cee53d06a7e87604425dc491b"
     },
     {
       "path": "resources/runtime/runtime-manifest.json",
       "bytes": 246,
-      "sha256": "6410aab40a31a7b206aa2c7b4119673b4de2876721fb10b1b6be99f8edd5975a"
+      "sha256": "722e26494ac8a6ed1ec2a81cc53103b353dc12fb947420b155a0e87846856500"
     },
     {
       "path": "scripts/Apply-HubUpdate.ps1",
@@ -384,8 +384,8 @@
     },
     {
       "path": "scripts/package-windows.cjs",
-      "bytes": 1541,
-      "sha256": "dbc8bb7b1df6d3c39ba5b405b3ea6d829c38239f9b6cd278c674c5b913c6db64"
+      "bytes": 329,
+      "sha256": "cb9a108a214100d4383bb74201b3f88566bba57f2beb2c436567e47a22ef28a2"
     },
     {
       "path": "scripts/process-probe.ps1",
@@ -405,7 +405,7 @@
     {
       "path": "scripts/release-runtimes.json",
       "bytes": 849,
-      "sha256": "657e47335ac6d9fb120de8ac0d2c4e76ef8dbbccdab9c9820681623615af0197"
+      "sha256": "b1a0fb02f07bae5b7cef290aff71aabd3fcfc2887e5dc69fd1aa7e91abbbf7c7"
     },
     {
       "path": "scripts/release.js",
@@ -1234,8 +1234,8 @@
     },
     {
       "path": "scripts/verify-public-install.ps1",
-      "bytes": 6944,
-      "sha256": "929da482bf1d7c9f0797c39bede5bd633d9b23d1a59b25ca1214daa93f086c90"
+      "bytes": 7104,
+      "sha256": "02b7b26a5b58a4f9f6b189a8cdc39fd9bd824d04507abeb8ed76f8ffaf429379"
     },
     {
       "path": "skills/aider-studio/SKILL.md",
@@ -2939,6 +2939,6 @@
     }
   ],
   "fileCount": 587,
-  "bytes": 7019113,
+  "bytes": 6966246,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }

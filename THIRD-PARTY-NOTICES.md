@@ -2,7 +2,7 @@
 
 AI Hub project code is licensed under MIT; that license does not replace third-party licenses.
 
-- Electron 45.2.3 is distributed under its MIT license together with Chromium and other bundled components. Packaged binaries include `LICENSE.electron.txt` and `LICENSES.chromium.html`.
+- Electron 45.8.2 is distributed under its MIT license together with Chromium and other bundled components. Packaged binaries include `LICENSE.electron.txt` and `LICENSES.chromium.html`.
 - The pinned Node.js runtime includes `resources/runtime/LICENSE-node.txt`. Its embedded third-party notices remain intact.
 - Font Awesome vendor files preserve their CSS license and SIL Open Font License in `ui/vendor/font-awesome/`.
 - GrapesJS vendor files preserve the BSD 3-Clause license and provenance in `ui/vendor/grapesjs/`.

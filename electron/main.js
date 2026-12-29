@@ -54,9 +54,14 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false, // preload needs webUtils for drag&drop paths
+      sandbox: true,
     },
   });
+  const contents = mainWindow.webContents;
+  contents.on('will-navigate', event => event.preventDefault());
+  contents.setWindowOpenHandler(() => ({action:'deny'}));
+  contents.session.setPermissionRequestHandler((_wc,_permission,respond)=>respond(false));
+  contents.session.setPermissionCheckHandler(()=>false);
   if (publicProfile.enabled) require('./public-validation').attach({app,window:mainWindow,config});
   mainWindow.removeMenu();
   // Close-to-tray: keep the hub serving MCP clients in the background.
