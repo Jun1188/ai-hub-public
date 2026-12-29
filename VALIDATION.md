@@ -1,6 +1,6 @@
 ## 2.1.1-public.1
 
-[Windows package run 52565777521](https://github.com/Jun1188/ai-hub-public/actions/runs/52565777521) passed on public revision `844adc4`. [Temporary package and evidence](https://github.com/Jun1188/ai-hub-public/actions/runs/52565777521/artifacts/18162638270) expire on 2027-01-12 UTC.
+[Windows package run 52565777521](https://github.com/Jun1188/ai-hub-public/actions/runs/52565777521) passed on public revision `844adc4`. The [installer and SHA-256 file on GitHub Releases](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.1) are available independently of the temporary [Actions evidence archive](https://github.com/Jun1188/ai-hub-public/actions/runs/52565777521/artifacts/18162638270), which expires on 2027-01-12 UTC.
 
 - Installer `AI-Hub-Lite-Setup-2.1.1-public.1.exe` SHA-256 `81c9983ae35bf5bd3901b6b5136d4dd9baa414a015d23b1c50625259bef9b363`
 - Setup and uninstall returned 0. First launch recorded zero renderer errors. All six local checks passed, including the package catalog. The test uses an isolated profile on a Windows runner.

@@ -2,6 +2,10 @@
 
 **2.1.1-public.1 · Windows x64 · Free desktop edition**
 
+**[Windows x64 설치 파일 다운로드 (.exe)](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.1/AI-Hub-Lite-Setup-2.1.1-public.1.exe)** · [릴리스 노트](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.1) · [SHA-256 확인 파일](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.1/SHA256SUMS.txt)
+
+GitHub 로그인 없이 다운로드할 수 있습니다. 코드 서명이 없는 설치 파일이므로 Windows에서 경고가 표시될 수 있습니다.
+
 게임의 프레임이 느려지는 구간과 콘텐츠가 차지하는 용량을 내 PC에서 확인하세요. 첫 화면의 분석 도구에는 로그인, 서버, 결제나 API 키가 필요하지 않습니다.
 
 1. **게임 프레임 분석**에서 내 게임의 PresentMon CSV를 엽니다. 프로세스와 스왑 체인, 시간 단위, 목표 FPS를 선택합니다. P95와 P99는 각각 측정값의 95%, 99%가 그 이하였던 프레임 시간입니다. 상위 5개 구간의 시각은 선택한 첫 행 기준입니다. 원인을 확정하려면 같은 장면에서 조건을 바꿔 다시 측정하세요.
@@ -34,7 +38,7 @@ Windows x64, Node 24 and npm are required for development. Run `npm ci`, then `n
 
 ## Install and use
 
-Use the published Setup to install in a new per-user directory. Open **AI Hub Lite** from its own shortcut. The dashboard shows local state; memory saves local notes; source analysis uses files chosen by the user. Existing private Hub profiles and client MCP configuration are not migrated. Closing the window exits by default. Uninstall through Windows installed-app settings; user data is retained unless the user removes it separately.
+[Download the Windows x64 installer](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.1/AI-Hub-Lite-Setup-2.1.1-public.1.exe) and run it to install AI Hub Lite for your user account. Open **AI Hub Lite** from its own shortcut. The dashboard shows local state; memory saves local notes; source analysis uses files chosen by the user. Existing private Hub profiles and client MCP configuration are not migrated. Closing the window exits by default. Uninstall through Windows installed-app settings; user data is retained unless the user removes it separately.
 
 This is a public Lite variant, not a complete reproduction of the maintainer's private operational setup. Full-only background publishing and deployment automation are intentionally outside the public profile. See `public-profile.json` for the source boundary and `VALIDATION.md` for the exact checks and limitations. Until validation is complete, source previews are not an installation-success claim.
 
