@@ -1029,8 +1029,8 @@
     },
     {
       "path": "scripts/test-public-boundary.js",
-      "bytes": 4899,
-      "sha256": "8828ddfb92e5bd32c016af8413798ba2a73afaf802c2267bd75e691b63119160"
+      "bytes": 5873,
+      "sha256": "5153da904b20382e6c128254c149701314941e04abd2e07f3983850188852335"
     },
     {
       "path": "scripts/test-queue-device-profile.js",
@@ -1269,8 +1269,8 @@
     },
     {
       "path": "src/core/aider-studio.js",
-      "bytes": 15893,
-      "sha256": "e43300378e45c54caeb91671ff8f1011e67baeb9e4e0ef3ebdbe950a3561d1c6"
+      "bytes": 16454,
+      "sha256": "4f5c001b70afabc49165b21946455b9ab3dc98cee7cca605946ee6ada55e4c3c"
     },
     {
       "path": "src/core/analysis-adapters.js",
@@ -1634,8 +1634,8 @@
     },
     {
       "path": "src/core/downstream.js",
-      "bytes": 15702,
-      "sha256": "2fdc1c5810f9199338d55c3a8796f28ccb2b0b1304b3656915865d0613ad4565"
+      "bytes": 15935,
+      "sha256": "8df04e3dc4cf25e4aa7641f4164cbf373c66cb933bb85e9fa0281d210ad19e4b"
     },
     {
       "path": "src/core/drive-sync-folder.js",
@@ -2799,8 +2799,8 @@
     },
     {
       "path": "ui/tabs/mcp.js",
-      "bytes": 11081,
-      "sha256": "3a78917f7c917e2689f172933a74e07fbe6a5c72612279a421abfb75521ec5a9"
+      "bytes": 11025,
+      "sha256": "fde9a96a9f0f0043e6c53ff0da83c15de3e0420de29c2619088c0b1f4428fc3b"
     },
     {
       "path": "ui/tabs/media.js",
@@ -2939,6 +2939,6 @@
     }
   ],
   "fileCount": 587,
-  "bytes": 7014845,
+  "bytes": 7016557,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }

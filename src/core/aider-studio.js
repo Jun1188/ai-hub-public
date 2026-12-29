@@ -143,6 +143,7 @@ async function commandPlan(input, validateAddresses = true) {
   const root = await projectRoot(input.projectDir);
   const options = safeOptions(input);
   if (!options.prompt) throw new Error('작업 지시를 입력하세요.');
+  require('./prompt-safety').assertNoSecrets(options.prompt);
   if (validateAddresses) await require('./graph-addresses').validatePrompt(options.prompt, root);
   const state = await status();
   const candidates = state.models.filter((m) => m.provider === options.provider);
@@ -212,8 +213,16 @@ async function start(input) {
   active = state;
   require('./shared-todo-queue').ownerActive(`hub-${runId}`, Date.parse(state.startedAt));
   emit('aider:status', { runId, state: 'running', projectDir: plan.root, model: plan.model, provider: plan.provider });
+  const {redactCredentials}=require('./secret-scrub');
+  const pending={stdout:'',stderr:''};
   const append = (stream, chunk, decoder) => {
-    const text = decoder.write(chunk);
+    // A credential may span chunks. Redact each complete line before emitting or storing it.
+    const raw=pending[stream]+decoder.write(chunk);
+    const end=raw.lastIndexOf('\n')+1;
+    pending[stream]=raw.slice(end);
+    if (pending[stream].length>MAX_LOG_CHARS) pending[stream]='[oversize line]';
+    if (!end) return;
+    const text=redactCredentials(raw.slice(0,end));
     state.log = (state.log + text).slice(-MAX_LOG_CHARS);
     emit('aider:log', { runId, stream, text });
   };
@@ -230,7 +239,7 @@ async function start(input) {
     child.on('close', (code, signal) => {
       // close is the one end for exit, spawn failure and cancel (killTree); its time is the owner's end time.
       require('./shared-todo-queue').ownerFinished(`hub-${runId}`, Date.now());
-      const tail = outDecoder.end() + errDecoder.end();
+      const tail = redactCredentials(pending.stdout+outDecoder.end()) + redactCredentials(pending.stderr+errDecoder.end());
       if (tail) state.log = (state.log + tail).slice(-MAX_LOG_CHARS);
       const result = { runId, ok: code === 0, code, signal, output: state.log, elapsedMs: Date.now() - Date.parse(state.startedAt) };
       try {

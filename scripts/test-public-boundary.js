@@ -23,6 +23,17 @@ const program = `
  const config = require('./src/core/config');
  const publicProfile = require('./src/core/public-profile');
  const cfg = config.load();
+ const fake='fixture-'+require('node:crypto').randomUUID();
+ cfg.downstreamServers.sample={type:'http',url:'https://example.invalid/'+fake,headers:{Authorization:fake},env:{KEY:fake},args:[fake],command:fake};
+ const listed=require('./src/core/downstream').listConfigured().find(s=>s.name==='sample');
+ if(!listed || JSON.stringify(listed).includes(fake)) throw Error('Unsafe downstream view');
+ delete cfg.downstreamServers.sample;
+ const skills=require('./src/core/skills');
+ const file=require('node:path').join(process.env.USERPROFILE,'sample.md');
+ require('node:fs').writeFileSync(file,'Public library sample',{flag:'wx'});
+ const result=skills.install(file,['public-library']);
+ if(!result[0]?.ok || skills.previewSkill('public-library','sample')!=='Public library sample' ||
+    skills.listInstalled()[0].skillsDir!==require('node:path').join(paths.hubDataDir(),'skills')) throw Error('Unexpected skill library');
  const queues=require('./src/core/todo-done-view');
  let queueInvocations=0;
  const queueErrors=[];
@@ -65,4 +76,4 @@ assert.equal(observation.queueInvocations,0);
 assert.deepEqual(observation.queueErrors,[true,true]);
 assert.deepEqual(fs.readFileSync(path.join(roaming,'ai-hub','config.local.json')),privateBefore);
 assert(fs.existsSync(path.join(home,'.claude.json')));
-console.log(JSON.stringify({pass:true,checks:['private-profile-isolation','no-account-discovery','no-internal-repo-autodiscovery','network-and-sync-defaults-off','no-private-credential-reuse','private-deployment-routes-blocked','local-memory-and-HerdR-routes-retained','private-profile-bytes-preserved','both-queues-require-explicit-repository'],fixture,limits:'Synthetic offline boundary regression; no GUI, installed-app, fresh-Windows or real-provider claim.'},null,2));
+console.log(JSON.stringify({pass:true,checks:['public-skill-library','downstream-fields-filtered','private-profile-isolation','no-account-discovery','no-internal-repo-autodiscovery','network-and-sync-defaults-off','no-private-credential-reuse','private-deployment-routes-blocked','local-memory-and-HerdR-routes-retained','private-profile-bytes-preserved','both-queues-require-explicit-repository'],fixture,limits:'Synthetic offline boundary regression; no GUI, installed-app, fresh-Windows or real-provider claim.'},null,2));

@@ -86,14 +86,16 @@ function listConfigured() {
     if (live && live.protocolEra) extra.protocolEra = live.protocolEra;
     if (spec.type === 'cli') {
       const bin = clitools.detect(spec.cli);
-      extra.cliBin = bin || '';
+      // Return availability only. Executable paths may include the Windows user name.
       extra.available = Boolean(bin); // 실행 파일이 이 컴퓨터에 있는지
     }
     // 다른 컴퓨터에서 설정한 서버인데 이 컴퓨터에는 인증정보가 없는 경우를 알린다
     // (연결이 실패한 뒤에야 알게 되면 원인을 찾기 어렵다).
     const miss = missingLocalFields(spec);
     if (miss) extra.missingLocal = miss;
-    return { name, ...spec, ...extra, connected: connections.has(name) };
+    // This view also goes to MCP clients. Keep credentials, URLs, paths and launch arguments local.
+    return { name, type:spec.type, enabled:spec.enabled !== false, protocolMode:spec.protocolMode,
+      ...extra, connected: connections.has(name) };
   });
 }
 

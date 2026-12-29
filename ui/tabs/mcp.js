@@ -158,7 +158,7 @@ async function refreshDsList() {
     ? '<tr><th>이름</th><th>유형</th><th>상태</th><th>동작</th></tr>' +
       ds.map((s) => `
         <tr>
-          <td>${esc(s.name)}<div class="hint">${esc(s.url || s.command || '')}</div></td>
+          <td>${esc(s.name)}</td>
           <td>${esc(s.type)}<div class="hint">${esc(s.protocolMode || 'auto')}${s.protocolEra ? ` → ${esc(s.protocolEra)}` : ''}</div></td>
           <td>${s.connected ? '<span class="ok">연결됨</span>' : '대기'}${s.missingLocal
             ? `<div class="warn">이 컴퓨터에 ${esc(Object.entries(s.missingLocal).map(([f, k]) => `${f}(${k.join(', ')})`).join(' · '))} 없음</div>`
