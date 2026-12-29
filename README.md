@@ -1,10 +1,33 @@
-# AI Hub Lite · Game & Content Analysis
+# AI Hub Lite
+
+AI Hub Lite는 Windows에서 **AI 에이전트 세션을 관리하고, 프로젝트 소스를 검색하고, 학습 노트와 작업 기록을 찾아보는 데스크톱 앱**입니다. 게임 프레임과 콘텐츠 파일을 분석하는 도구도 함께 제공합니다.
+
+Manage AI agent sessions with HerdR, search project source code, and revisit local notes and task history. The Windows app also includes tools for game performance and asset analysis.
 
 **2.1.1-public.1 · Windows x64 · Free desktop edition**
 
 **[Windows x64 설치 파일 다운로드 (.exe)](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.1/AI-Hub-Lite-Setup-2.1.1-public.1.exe)** · [릴리스 노트](https://github.com/Jun1188/ai-hub-public/releases/tag/v2.1.1-public.1) · [SHA-256 확인 파일](https://github.com/Jun1188/ai-hub-public/releases/download/v2.1.1-public.1/SHA256SUMS.txt)
 
 GitHub 로그인 없이 다운로드할 수 있습니다. 코드 서명이 없는 설치 파일이므로 Windows에서 경고가 표시될 수 있습니다.
+
+## 공개판에서 할 수 있는 일
+
+| 작업 | 메뉴와 사용 방법 |
+| --- | --- |
+| 에이전트 세션 관리 | **작업 → Herdr**에서 세션을 선택하고 실행 창을 나누거나 지시를 보냅니다. 사용할 외부 CLI의 설치와 로그인은 별도입니다. |
+| 소스 탐색과 학습 | **지식·분석 → 소스 분석**에서 프로젝트 폴더를 색인하고 검색합니다. **학습**에서는 소스에 관한 질문과 저장한 노트를 다룹니다. AI 답변에는 사용 가능한 모델이 필요합니다. |
+| 지식과 메모리 관리 | **지식 그래프**에서 자료의 연결을 살펴보고 **메모리**에서 이 PC의 노트를 관리합니다. |
+| 작업 추적 | **상태·진단 → 후속 큐 / Done 큐**에서 진행 상황과 완료 기록을 구분해 봅니다. 호환되는 작업 저장소를 직접 지정해야 합니다. |
+| 성능과 콘텐츠 진단 | **대시보드**에서 기기 자원, 프레임 시간과 파일 용량을 확인하고 **디버깅**에서 측정 자료를 검토합니다. 대시보드에는 정적 포트폴리오 제작 도구도 있습니다. |
+| 로컬 MCP 서버 | **설정 → 로컬 MCP 연결**에서 이 PC의 서버를 켜거나 끕니다. 기본값은 꺼짐이며 다른 AI 도구에 자동 등록하지 않습니다. |
+
+### 공개판의 범위
+
+2.1.1-public.1의 메뉴는 [공개판 설정](src/core/public-profile.js)과 [기능별 탭 목록](src/core/feature-profile.js)으로 정해집니다. 에이전트 작업실, 리소스 제작실, 파이프라인, 게임 프로젝트, 스킬 등록, 이력, 자가개선 탭과 엔진 전용 심층 분석은 공개판 메뉴에서 숨겨져 있습니다. HerdR 세션 관리와 대시보드의 웹 제작 도구는 각각 별도로 사용할 수 있습니다.
+
+[Windows 설치 검증](VALIDATION.md)에서 메뉴 노출과 예제 분석을 확인했습니다. 실제 외부 에이전트에 작업을 보내거나 모델에 질문하는 과정은 검증 범위에 포함되지 않았습니다.
+
+## 게임과 콘텐츠 분석 시작하기
 
 게임의 프레임이 느려지는 구간과 콘텐츠가 차지하는 용량을 내 PC에서 확인하세요. 첫 화면의 분석 도구에는 로그인, 서버, 결제나 API 키가 필요하지 않습니다.
 
@@ -28,7 +51,9 @@ This edition selectively ports the 2.1.1 timing, scheduling, Windows event and w
 
 A public Windows desktop variant of AI Hub. This repository contains the application source rather than only the earlier four safety utilities. It uses a separate application ID and a separate data directory; existing private Hub installations are not imported.
 
-The initial public profile includes local resource/status views, debugging (including hardfault dump reading and RenderDoc/PresentMon parsers), source analysis and learning, a knowledge browser, local memory, Resource Hub, Creation Studio (web, map, and node graph editors with provider adapters), bounded workflow pipelines, skill evaluation views (read-only unless a user connects an explicit repo), and the HerdR orchestration screen. Optional tools and authenticated providers must be configured by their owner. Missing tools are reported as unavailable. This build does not ship account credentials or models.
+The installed public edition exposes Dashboard, Debugging, Follow-up Queue, Done Queue, HerdR, Knowledge Graph, Source Analysis, Learning, Memory and Settings. Queue views require a compatible repository. External agents and model providers require separate setup. The local MCP server is optional.
+
+The public menu hides the agent workspace, Creation Studio, pipelines, game projects, skill registration, activity history, self-improvement and engine-specific deep analysis. Source files for those features may still be present.
 
 Automatic account discovery, credential reuse, private repository updates, Google Drive mirroring, Discord collection/publication, login startup and background model preparation are disabled. The MCP HTTP listener is off by default. Source and memory stay on the local machine unless the user explicitly configures and uses an external provider.
 
@@ -42,7 +67,9 @@ Windows x64, Node 24 and npm are required for development. Run `npm ci`, then `n
 
 This is a public Lite variant, not a complete reproduction of the maintainer's private operational setup. Full-only background publishing and deployment automation are intentionally outside the public profile. See `public-profile.json` for the source boundary and `VALIDATION.md` for the exact checks and limitations. Until validation is complete, source previews are not an installation-success claim.
 
-**Changes and known limitations in 1.32.70-public.1:** includes HerdR 0.9.5 adapter updates (prompt-separator handling, Codex idle/done completion waits, pane PATH handling, and mailbox sync), hardfault dump reader UI, Resource Hub, Creation Studio visual map/node editors, bounded pipeline log waits, and wheel safety gates. Bundled HerdR, Node, and offline unit tests run in synthetic harnesses; real HerdR CLI execution, external cloud/local providers, Claude onboarding, and Antigravity workspace trust require the user's own tools and direct interaction. A successful agent task handoff is not certified by the package/version checks alone.
+### Earlier development history
+
+**1.32.70-public.1** (historical source changes, not the current menu) includes HerdR 0.9.5 adapter updates (prompt-separator handling, Codex idle/done completion waits, pane PATH handling, and mailbox sync), hardfault dump reader UI, Resource Hub, Creation Studio visual map/node editors, bounded pipeline log waits, and wheel safety gates. Bundled HerdR, Node, and offline unit tests run in synthetic harnesses; real HerdR CLI execution, external cloud/local providers, Claude onboarding, and Antigravity workspace trust require the user's own tools and direct interaction. A successful agent task handoff is not certified by the package/version checks alone.
 
 ## License
 

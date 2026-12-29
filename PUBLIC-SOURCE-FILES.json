@@ -24,8 +24,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7205,
-      "sha256": "910992807e78186d2b8dd4db00ab018ed3c4990777d0f9cb397cfd66ba4c59b8"
+      "bytes": 9692,
+      "sha256": "8c497e4b85516904a1fb41d404fe591ee1db2396adf8b1225013aa8b750b9ef1"
     },
     {
       "path": "THIRD-PARTY-LICENSES/sapphire-async-queue-1.5.5.md",
@@ -2939,6 +2939,6 @@
     }
   ],
   "fileCount": 587,
-  "bytes": 7006469,
+  "bytes": 7008956,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }
