@@ -1,6 +1,12 @@
 ## 2.1.1-public.1
 
-See the Public Windows package workflow for the exact revision. The installed-app check uses synthetic inputs for timeline, event totals, site preview generation, stream filtering, frame percentiles and duplicate detection. Real game traces, codecs, interactive saving, upgrades and paid add-ons are outside that check. Only use an installer from a successful run. The installer is unsigned.
+[Windows package run 52565777521](https://github.com/Jun1188/ai-hub-public/actions/runs/52565777521) passed on public revision `844adc4`. [Temporary package and evidence](https://github.com/Jun1188/ai-hub-public/actions/runs/52565777521/artifacts/18162638270) expire on 2027-01-12 UTC.
+
+- Installer `AI-Hub-Lite-Setup-2.1.1-public.1.exe` SHA-256 `81c9983ae35bf5bd3901b6b5136d4dd9baa414a015d23b1c50625259bef9b363`
+- Setup and uninstall returned 0. First launch recorded zero renderer errors. All six local checks passed, including the package catalog. The test uses an isolated profile on a Windows runner.
+- Earlier build attempts are unsuitable for installation. The verified build uses a bounded Windows shell path copy based on the [upstream NSIS template](https://github.com/electron-userland/electron-builder/blob/master/packages/app-builder-lib/templates/nsis/multiUser.nsh). The wrapper expects a clean pinned dependency tree and restores the original template after packaging. Avoid concurrent builds in one checkout.
+
+The installed-app check uses synthetic inputs for timeline, event totals, site preview generation, stream filtering, frame percentiles and duplicate detection. Real game traces, codecs, interactive saving, upgrades and paid add-ons are outside that check. Only use an installer from a successful run. The installer is unsigned.
 
 ## Previous versions
 
