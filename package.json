@@ -12,7 +12,7 @@
     "test:all": "node scripts/test-all.js --all",
     "hub:stdio": "node src/mcp/stdio-entry.js",
     "hub:http": "node src/mcp/http-entry.js",
-    "dist": "electron-builder --win",
+    "dist": "node scripts/package-windows.cjs",
     "dist:dir": "electron-builder --win --dir",
     "test:public": "node scripts/test-public-boundary.js"
   },

@@ -244,8 +244,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 2670,
-      "sha256": "73653704074f6b23eac31bcfbb799fd788cb33ef6be7be5b048d2d1b1d748b47"
+      "bytes": 2680,
+      "sha256": "f78c8e7d12c86f95d023d52b21f01ed784296c85d1cf58051df0da46a7ea1846"
     },
     {
       "path": "public-profile.json",
@@ -381,6 +381,11 @@
       "path": "scripts/ghidra/HubQuery.java",
       "bytes": 8657,
       "sha256": "59002374b9ee65359c0522007e16a64a5666d2ebb0b8c826aa8166b4e182fe91"
+    },
+    {
+      "path": "scripts/package-windows.cjs",
+      "bytes": 1541,
+      "sha256": "dbc8bb7b1df6d3c39ba5b405b3ea6d829c38239f9b6cd278c674c5b913c6db64"
     },
     {
       "path": "scripts/process-probe.ps1",
@@ -2933,7 +2938,7 @@
       "sha256": "5400f0e11e9a8fbba16397d34bd62f3fdbd183d3114aa5f984e070c6f007951a"
     }
   ],
-  "fileCount": 586,
-  "bytes": 7003107,
+  "fileCount": 587,
+  "bytes": 7004658,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }
