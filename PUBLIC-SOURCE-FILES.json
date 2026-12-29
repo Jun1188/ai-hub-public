@@ -1029,8 +1029,8 @@
     },
     {
       "path": "scripts/test-public-boundary.js",
-      "bytes": 5873,
-      "sha256": "5153da904b20382e6c128254c149701314941e04abd2e07f3983850188852335"
+      "bytes": 7375,
+      "sha256": "24d668f2f05d5c9008fc828f4371a640f98fbed6a1996ac8731db4fa9b696f57"
     },
     {
       "path": "scripts/test-queue-device-profile.js",
@@ -2939,6 +2939,6 @@
     }
   ],
   "fileCount": 587,
-  "bytes": 6966246,
+  "bytes": 6967748,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }
