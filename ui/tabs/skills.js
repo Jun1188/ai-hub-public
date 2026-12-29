@@ -2,7 +2,7 @@
 let selectedRepositorySkill = '';
 async function refreshSkills() {
   try {
-    const targets = await call(window.hub.targets);
+    const targets = [{id:'public-library',name:'AI Hub Lite 전용 보관함',exists:true}];
     $('skill-targets').replaceChildren(...targets.map(t => {
       const label = document.createElement('label'), input = document.createElement('input');
       input.type = 'checkbox'; input.dataset.skillTarget = t.id; input.checked = t.exists;
@@ -44,7 +44,7 @@ async function refreshInstalled() {
 window.addEventListener('hub-skill-selected', e => {
   selectedRepositorySkill = e.detail.path;
   $('skill-selected').textContent = '선택: ' + e.detail.label + ' · ' + selectedRepositorySkill;
-  toast('등록할 저장소 스킬을 선택했습니다. 대상 AI를 확인하세요.');
+  toast('등록할 저장소 스킬을 선택했습니다. 등록 위치를 확인하세요.');
 });
 $('skill-refresh').addEventListener('click', refreshInstalled);
 $('skill-browse').addEventListener('click', async () => { try { const p = await call(window.hub.skillsPick); if (p) { $('skill-source').value = p; selectedRepositorySkill = ''; $('skill-selected').textContent = '새 소스를 저장소에 추가한 뒤 등록합니다.'; } } catch (e) { toast(e.message, true); } });
@@ -86,7 +86,7 @@ $('skill-update-repository').addEventListener('click', async () => {
 });
 $('skill-install').addEventListener('click', async () => {
   const targetIds = [...document.querySelectorAll('[data-skill-target]:checked')].map(c => c.dataset.skillTarget);
-  if (!targetIds.length) return toast('등록할 AI를 선택하세요.', true);
+  if (!targetIds.length) return toast('등록할 보관함을 선택하세요.', true);
   const b = $('skill-install'); b.disabled = true;
   try {
     if (!selectedRepositorySkill && !await addRepositorySkill()) return;

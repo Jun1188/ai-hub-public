@@ -51,7 +51,24 @@ function attach({app,window,config}) {
         await el('inspect').onclick();
         const assets=el('media-output').textContent.includes('사본 1개');
         open('media');
-        return {web,frame,csv,timing,assets,packages:el('packages').childElementCount===3};
+        const pages={aider:'aider-project',creation:'cs-new',projects:'proj-add',pipelines:'pipe-list',
+          skills:'skill-installed',history:'hist-refresh',selfimprove:'si-eval',source:'sym-root'};
+        const restored=[];
+        for(const [tab,id] of Object.entries(pages)){
+          const button=document.querySelector('#tabs button[data-tab="'+tab+'"]');
+          if(!button || button.hidden) continue;
+          button.click();
+          await new Promise(resolve=>setTimeout(resolve,300));
+          const page=document.getElementById('tab-'+tab);
+          if(page.classList.contains('active') && page.contains(document.getElementById(id)) &&
+             page.getBoundingClientRect().width>0 && (!document.querySelector('[data-feature="engine-source"][hidden]'))) restored.push(tab);
+        }
+        document.querySelector('#tabs button[data-tab="dashboard"]').click();
+        const config=await window.hub.configGet();
+        const endpoints=await window.hub.netUrls();
+        const isolation=config.ok && endpoints.ok && !('authToken' in config.data.hub) && !('token' in endpoints.data)
+          && config.data.hub.requireAuth && !config.data.hub.lanAccess && endpoints.data.urls.length===1;
+        return {web,frame,csv,timing,assets,isolation,restored:restored.length===Object.keys(pages).length,packages:el('packages').childElementCount===3};
       })()`);
       report={version:app.getVersion(),ui,errors,defaults:{mcp:cfg.hub.enabled,share:cfg.share.enabled,update:cfg.update.autoCheck,profile:cfg.hub.profile},dataDirectoryName:path.basename(require('../src/core/paths').hubDataDir()),screenshotSize:screenshot.getSize(),environment:process.env.GITHUB_ACTIONS==='true'?'fresh-github-windows-runner':'local-windows-isolated-profile',limits:'Installed-app launch/paint observation; interactive use, real providers and physical-device behavior are separate.'};
       report.pass=Object.values(ui.localTools).every(Boolean)&&ui.publicBanner&&ui.dashboardReady&&ui.queueTabs&&ui.title==='AI Hub Lite'&&errors.length===0&&cfg.hub.enabled===false&&cfg.share.enabled===false;

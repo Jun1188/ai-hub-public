@@ -39,7 +39,7 @@ const program = `
    tokenWasReused: cfg.hub.authToken === 'SYNTHETIC-PRIVATE-TOKEN',
    bootstrap: require('./src/core/shared-agent-context').manifest(),
    sharedRepo: require('./src/core/shared-repo-memory').repoRoot(),
-   privateRoutes: ['deviceKey:export','deviceKey:receive','deviceKey:sources','registrar:register','conn:register','share:syncNow','share:pickDir','update:sync','update:enroll','profile:repositoryAutoUpdateSet'].map(name=>publicProfile.allowed(name)),
+   privateRoutes: ['downstream:autofill','conn:migrate','conn:install','si:installLoops','deviceKey:export','deviceKey:receive','deviceKey:sources','registrar:register','conn:register','share:syncNow','share:pickDir','update:sync','update:enroll','profile:repositoryAutoUpdateSet'].map(name=>publicProfile.allowed(name)),
    localRoutes: ['status','mem:save','mem:list','herdr:status','profile:features'].map(name=>publicProfile.allowed(name)),
    queueInvocations,queueErrors
  }));
@@ -52,6 +52,11 @@ assert.deepEqual(observation.targets,[]);
 assert.deepEqual(observation.mcpOnly,[]);
 for(const key of ['enabled','share','check','autoStart','preparation','tokenWasReused']) assert.equal(observation[key],false,key);
 assert.equal(observation.profile,'lite');
+const profile=require('../src/core/feature-profile');
+for(const id of ['agents','creation','pipelines','projects','skills','history','selfimprove','engine-source'])
+  assert(profile.enabled({}).has(id),id);
+for(const name of ['symbol_find','ue_class_info','render_pipeline_map','creation_studio_list'])
+  assert(profile.toolEnabled(name,{}),name);
 assert.equal(observation.bootstrap,null);
 assert.equal(observation.sharedRepo,null);
 assert(observation.privateRoutes.every(value=>value===false));

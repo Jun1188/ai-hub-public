@@ -187,6 +187,7 @@ contextBridge.exposeInMainWorld('hub', {
   dsPresets: invoke('downstream:presets'),
   dsAutofill: invoke('downstream:autofill'),
 
+  importLocalSkill: invoke('publicTools:importSkill'),
   skillsInstall: invoke('skills:install'),
   skillsList: invoke('skills:list'),
   skillsPick: invoke('skills:pick'),
@@ -207,6 +208,7 @@ contextBridge.exposeInMainWorld('hub', {
   smemSearch: invoke('smem:search'),
   smemSetRepo: invoke('smem:setRepo'),
   uiDevMode: invoke('ui:devMode'),
+  copyLocalAuth: invoke('publicTools:copyAuth'),
   netUrls: invoke('net:urls'),
   learnAsk: invoke('learn:ask'),
 

@@ -7,7 +7,10 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
-const { detectTargets } = require('./paths');
+// Keep the public library independent of external tool profiles.
+function detectTargets() {
+  return [{id:'public-library',name:'AI Hub Lite',skillsDir:path.join(require('./paths').hubDataDir(),'skills')}];
+}
 
 const MAX_SKILL_BYTES = 50 * 1024 * 1024; // refuse to copy more than 50 MB
 
@@ -164,6 +167,7 @@ function resolveGithub(url) {
 function installItem(item, target) {
   const skillsDir = target.skillsDir;
   fs.mkdirSync(skillsDir, { recursive: true });
+  if (fs.lstatSync(skillsDir).isSymbolicLink()) throw Error('연결된 스킬 폴더에는 설치할 수 없습니다.');
 
   const dstDir = path.join(skillsDir, item.name);
   const resolvedDst = path.resolve(dstDir);
@@ -259,6 +263,8 @@ function installedSkillPath(targetId, skillName) {
   const p = path.resolve(target.skillsDir, skillName);
   if (!p.startsWith(path.resolve(target.skillsDir) + path.sep)) throw new Error('Path traversal blocked.');
   if (!fs.existsSync(p)) throw new Error(`Skill not found: ${skillName}`);
+  if (skillName.includes('/') || !fs.statSync(p).isDirectory() || fs.lstatSync(p).isSymbolicLink() ||
+      fs.lstatSync(path.join(p,'SKILL.md')).isSymbolicLink()) throw Error('직접 등록한 스킬만 관리할 수 있습니다.');
   return { target, path: p };
 }
 

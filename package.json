@@ -1,7 +1,7 @@
 {
   "name": "ai-hub-public-lite",
   "productName": "AI Hub Lite",
-  "version": "2.1.1-public.1",
+  "version": "2.1.1-public.2",
   "description": "Public local-first desktop tools. Independent profile; external connections and automatic synchronization are off by default.",
   "main": "electron/public-startup.js",
   "author": "AI Hub Lite contributors",

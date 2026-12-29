@@ -584,7 +584,7 @@ async function comfyWorkflow({ workflowFile, inputs, timeoutMs = 600000, signal,
 /**
  * Hold the GPU for an external program such as LoRA training (pipeline shell step with gpuVramMiB): the same slot and yields
  * as comfyWorkflow, so Hub GPU work waits instead of loading on top (rule 13). A Hub-started ComfyUI is stopped because its
- * CUDA context alone keeps VRAM; a Desktop-started one only frees its models. The start waits for the hardware budget.
+ * CUDA context alone keeps VRAM; one started by Desktop only frees its models. The start waits for the hardware budget.
  */
 async function withGpu({ vramMiB, signal }, fn) {
   const control = require('./comfy-control');

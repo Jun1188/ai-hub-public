@@ -7,6 +7,18 @@ const {readEvents} = require('../../src/core/frames/windows-events');
 const {assertFrame} = require('./device-key-delivery');
 
 function register({handle, window}) {
+  handle('publicTools:importSkill', async () => {
+    const choice=await require('electron').dialog.showOpenDialog(window(),{
+      title:'보관함에 추가할 단일 Markdown 스킬 선택',properties:['openFile'],filters:[{name:'Markdown',extensions:['md']}]});
+    if(choice.canceled) return null;
+    assertFrame();
+    const file=choice.filePaths[0];
+    if(!/^[a-z]:[\\/]/i.test(file) || !/\.md$/i.test(file)) throw Error('로컬 Markdown 파일을 선택하세요.');
+    const info=await fs.lstat(file);
+    if(!info.isFile() || info.size>1024*1024) throw Error('1 MiB 이하 단일 문서만 등록할 수 있습니다.');
+    require('../../src/core/prompt-safety').assertNoSecrets(await fs.readFile(file,'utf8'));
+    return require('../../src/core/skills').install(file,['public-library']);
+  });
   handle('publicTools:schedule', project);
   handle('publicTools:events', (text, pid) => {
     const {events, totals} = readEvents(text, {pid, startUs:0, endUs:1e12});

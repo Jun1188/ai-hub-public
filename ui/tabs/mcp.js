@@ -126,62 +126,17 @@ async function refreshAgyStatus() {
 }
 
 async function refreshMcp() {
-  refreshAgyStatus();
   try {
-    const st = await call(window.hub.status);
-    $('mcp-targets').innerHTML =
-      '<tr><th>AI 도구</th><th>설정 파일</th><th>상태</th><th>동작</th></tr>' +
-      st.targets.map((t) => `
-        <tr>
-          <td>${esc(t.name)}</td>
-          <td class="hint">${esc(t.configPath)}</td>
-          <td>${mcpStatusCell(t)}</td>
-          <td>
-            <button class="small" data-reg="${esc(t.id)}" data-mode="stdio">stdio 등록</button>
-            ${t.stdioOnly ? '' : `<button class="small" data-reg="${esc(t.id)}" data-mode="http">HTTP 등록</button>`}
-            ${t.registered ? `<button class="small danger" data-unreg="${esc(t.id)}">해제</button>` : ''}
-          </td>
-        </tr>`).join('');
-    document.querySelectorAll('[data-reg]').forEach((b) => b.addEventListener('click', async () => {
-      try {
-        const r = await call(window.hub.register, b.dataset.reg, b.dataset.mode);
-        toast(`${r.target}에 ${r.mode} 방식으로 등록했습니다. (백업 생성됨)`);
-        refreshMcp();
-      } catch (e) { toast(e.message, true); }
-    }));
-    document.querySelectorAll('[data-unreg]').forEach((b) => b.addEventListener('click', async () => {
-      try {
-        const r = await call(window.hub.unregister, b.dataset.unreg);
-        toast(`${r.target}에서 등록 해제했습니다.`);
-        refreshMcp();
-      } catch (e) { toast(e.message, true); }
-    }));
-
-    // stdio로 등록된 게 남아 있으면 한 번에 옮길 수 있게 안내한다.
-    const stdioTargets = st.targets.filter((t) => t.mode === 'stdio' && !t.stdioOnly); // Claude 데스크톱은 stdio만 받는다
-    $('mcp-http-box').style.display = stdioTargets.length ? '' : 'none';
-    $('mcp-http-text').textContent = stdioTargets.length
-      ? `stdio로 등록된 도구 ${stdioTargets.length}개: ${stdioTargets.map((t) => t.name).join(', ')}`
-      : '';
-
-    await refreshConnectors();
-
     const net = await call(window.hub.netUrls);
-    $('mcp-urls').innerHTML = net.urls.map((u) => `
-      <div class="row" style="margin:4px 0">
-        <span class="badge">${esc(u.label)}</span>
-        <code style="flex:1">${esc(u.url)}</code>
-        <button class="small" data-copy-text="${esc(u.url)}">URL 복사</button>
-      </div>`).join('') +
-      `<div class="hint">${net.requireAuth ? `인증 헤더: <code>Authorization: Bearer ${esc(net.token)}</code> <button class="small" data-copy-text="Authorization: Bearer ${esc(net.token)}">헤더 복사</button>` : '인증 꺼짐'}${net.lanAccess ? '' : ' · LAN 공개는 설정 탭에서 켤 수 있습니다.'}</div>`;
-    document.querySelectorAll('[data-copy-text]').forEach((b) => b.addEventListener('click', () => copyMcpText(b.dataset.copyText)));
-
-    const snips = await call(window.hub.snippets);
-    $('snippet-stdio').textContent = JSON.stringify(snips.stdio, null, 2);
-    $('snippet-http').textContent = JSON.stringify(snips.http, null, 2);
-
-    const presets = await call(window.hub.dsPresets);
-    $('ds-presets').innerHTML = '<h3>빠른 추가 (자동 감지됨)</h3>' + presets.map((p, i) =>
+    const copy = document.createElement('button');
+    copy.textContent = '인증 헤더 복사';
+    copy.onclick = async () => {
+      try { if(await call(window.hub.copyLocalAuth)) toast('인증 헤더를 복사했습니다.'); }
+      catch(e){ toast(e.message,true); }
+    };
+    $('mcp-urls').replaceChildren(net.urls[0].url+' · ',copy);
+    const presets = [];
+    $('ds-presets').innerHTML = '<h3>직접 설정한 서버</h3>' + presets.map((p, i) =>
       `<button class="small" data-preset="${i}" title="${esc(p.note)}">＋ ${esc(p.label)}</button>`).join('');
     document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', async () => {
       const p = presets[Number(b.dataset.preset)];

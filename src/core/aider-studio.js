@@ -202,7 +202,9 @@ async function start(input) {
   fs.mkdirSync(RUNS_DIR, { recursive: true });
   const child = spawn(plan.bin, plan.args, {
     cwd: plan.root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, OPENAI_API_BASE: connection.apiBase, OPENAI_API_KEY: connection.apiKey, PYTHONUTF8: '1', NO_COLOR: '1' },
+    env: { ...Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+      /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|SYSTEMDRIVE|TEMP|TMP|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|COMSPEC|PROGRAMFILES|PROGRAMDATA|LANG)$/i.test(key))),
+      OPENAI_API_BASE: connection.apiBase, OPENAI_API_KEY: connection.apiKey, PYTHONUTF8: '1', NO_COLOR: '1' },
   });
   const state = { runId, child, projectDir: plan.root, startedAt: new Date().toISOString(), log: '' };
   const logFile = path.join(RUNS_DIR, `${runId}.log`);

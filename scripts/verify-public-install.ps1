@@ -54,9 +54,24 @@ if(!(Test-Path -LiteralPath $report)){throw 'First-launch report is missing.'}
 $first=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
 if($env:GITHUB_ACTIONS -eq 'true'){
   Write-Host ('Local checks: '+($first.ui.localTools | ConvertTo-Json -Compress))
+  Write-Host ('Visible tabs: '+($first.ui.visibleTabs -join ','))
   Write-Host ('Renderer errors: '+@($first.errors).Count)
 }
 if(!$first.pass){throw 'First-launch report failed.'}
+# Inspect the installed first-party payload, including files not expected in a public package.
+$appRoot=Join-Path $installRoot 'resources/app'
+$reviewed=0
+$patterns='(?i)(?:gh[pousr]_|github_pat_|sk-(?:proj-)?|AIza|xox[baprs]-)[a-zA-Z0-9_-]{28,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[A-Z0-9]{16}|[a-z0-9._%+-]+@(?:gmail\.com|naver\.com|outlook\.com)|\b(?:desktop|laptop)-[a-z0-9]{7}\b'
+foreach($item in Get-ChildItem -LiteralPath $appRoot -File -Recurse -Force){
+  $relative=$item.FullName.Substring($appRoot.Length+1)
+  if($relative -match '^node_modules\\|^ui\\vendor\\|^THIRD-PARTY-LICENSES\\'){continue}
+  if($item.Name -match '^(\.env($|\.)|config\.local\.json|credentials\.json|id_rsa)|\.(pem|key|pfx|db|sqlite|log)$'){throw 'Unexpected private file in application payload'}
+  if($item.Extension -notin '.js','.cjs','.json','.html','.css','.md','.ps1','.txt'){continue}
+  $reviewed++
+  if([IO.File]::ReadAllText($item.FullName) -match $patterns){throw ('Review packaged file: '+$relative)}
+}
+if($reviewed -lt 100){throw 'Unexpectedly small application inventory'}
+Write-Host ('Public package scan passed. Text files reviewed: '+$reviewed)
 $uninstall=Join-Path $installRoot 'Uninstall AI Hub Lite.exe'
 if(!(Test-Path -LiteralPath $uninstall)){throw 'Uninstaller is missing.'}
 Write-Host 'Starting uninstall'

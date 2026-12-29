@@ -71,7 +71,6 @@ $('set-repo-check').addEventListener('click', async () => {
 });
 
 async function refreshSettings() {
-  refreshRepositoryToggle();
   try {
     const cfg = await call(window.hub.configGet);
     const st = await call(window.hub.status);

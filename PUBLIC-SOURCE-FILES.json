@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.1.1-public.1",
+  "version": "2.1.1-public.2",
   "files": [
     {
       "path": ".gitattributes",
@@ -164,8 +164,8 @@
     },
     {
       "path": "electron/ipc/public-tools.js",
-      "bytes": 2066,
-      "sha256": "d8b369a5234ad0287f55d4c6aab56a3d3fbbf43de33c54c365da276723fe1123"
+      "bytes": 2877,
+      "sha256": "0d24c224456f5e11554bac178a6c1a418522817ff7d4e70fc052831ae47cd8a8"
     },
     {
       "path": "electron/ipc/register-handlers.js",
@@ -204,13 +204,13 @@
     },
     {
       "path": "electron/main.js",
-      "bytes": 36542,
-      "sha256": "c94cb7ad72ae869290de2b42c3dc28690294ca53feedf0e1efe7f7f89901daa7"
+      "bytes": 37913,
+      "sha256": "6ad8c924d56b59d2f11c598f449d063290c681d5d1bde39e1d4e2857406a4510"
     },
     {
       "path": "electron/preload.cjs",
-      "bytes": 14055,
-      "sha256": "7d95adb298ca788d8c863a43f737693a6b2c7f75425b9e6df1671fd4e6c3d378"
+      "bytes": 14159,
+      "sha256": "85fe1f1052d7eda950ffd906425a86e678c515493abd1b3db7d99fb75390380f"
     },
     {
       "path": "electron/public-startup.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "electron/public-validation.js",
-      "bytes": 4175,
-      "sha256": "86144f0b720de092ec7e6aa543d2e8633df9a90a38049527c83b37ef3421326f"
+      "bytes": 5456,
+      "sha256": "5dded39832e693d428245db92ab26b3a0298edfa8379c26c91c14452e66555c7"
     },
     {
       "path": "electron/startup.js",
@@ -240,17 +240,17 @@
     {
       "path": "package-lock.json",
       "bytes": 221705,
-      "sha256": "489f08026002980eb76d1a5466605f3ce1c43bbd49631d624591570bfc409a70"
+      "sha256": "0b2eb09dd86bf518f525a24862b4b388658cbe48dd49ce6879f7019cc3fe1a0c"
     },
     {
       "path": "package.json",
       "bytes": 2680,
-      "sha256": "f78c8e7d12c86f95d023d52b21f01ed784296c85d1cf58051df0da46a7ea1846"
+      "sha256": "8790344b9f0178d8fd9476811b3d91940c12327edd4e6a12a485553431e87ce5"
     },
     {
       "path": "public-profile.json",
       "bytes": 2163,
-      "sha256": "20eff4b42f446123ce2de392333f664b0734c291d1ee913eda77c057da63ee2f"
+      "sha256": "1ba8edbb8e6684e28e8995f1adee1004976456eece5e12f99cdcf344c7a2d8a3"
     },
     {
       "path": "resources/herdr/LICENSE-herdr.txt",
@@ -1029,8 +1029,8 @@
     },
     {
       "path": "scripts/test-public-boundary.js",
-      "bytes": 4481,
-      "sha256": "3c4f73534b4701bdf5ffb1f8779df67fcf181f0df4ec6011fa0042371f18d9c0"
+      "bytes": 4899,
+      "sha256": "8828ddfb92e5bd32c016af8413798ba2a73afaf802c2267bd75e691b63119160"
     },
     {
       "path": "scripts/test-queue-device-profile.js",
@@ -1234,8 +1234,8 @@
     },
     {
       "path": "scripts/verify-public-install.ps1",
-      "bytes": 5716,
-      "sha256": "3f10b364bf1d8522322d11fb04fac6c3a50c5d355f1236ab718a02e7e8ad1924"
+      "bytes": 6944,
+      "sha256": "929da482bf1d7c9f0797c39bede5bd633d9b23d1a59b25ca1214daa93f086c90"
     },
     {
       "path": "skills/aider-studio/SKILL.md",
@@ -1269,8 +1269,8 @@
     },
     {
       "path": "src/core/aider-studio.js",
-      "bytes": 15681,
-      "sha256": "97ad44e21abf901227b34e15676042160f3222dcdcb1d8866f7214fde33eccb8"
+      "bytes": 15893,
+      "sha256": "e43300378e45c54caeb91671ff8f1011e67baeb9e4e0ef3ebdbe950a3561d1c6"
     },
     {
       "path": "src/core/analysis-adapters.js",
@@ -1469,8 +1469,8 @@
     },
     {
       "path": "src/core/config.js",
-      "bytes": 31063,
-      "sha256": "e45920bc0633b3f94628b8acb2a11fdc2ce4f09172d0ed676f49d390a7d7e0f1"
+      "bytes": 31412,
+      "sha256": "89ef181e251fab9e51dc75c7d9f464a4c0700633b9f164a88ba72570b25cb57d"
     },
     {
       "path": "src/core/connectors.js",
@@ -1924,8 +1924,8 @@
     },
     {
       "path": "src/core/local-runtime.js",
-      "bytes": 34588,
-      "sha256": "103c1ae496f87c775ddaebb6dfee3814eb5c1c8314227956bd634e63660c0b45"
+      "bytes": 34589,
+      "sha256": "4ec0a3474eeff69c318e16835071f7511063cbdb1e9cf7869918b0e37bf92db7"
     },
     {
       "path": "src/core/local-server-control.js",
@@ -2099,13 +2099,13 @@
     },
     {
       "path": "src/core/public-packages.json",
-      "bytes": 594,
-      "sha256": "e2d0fc7bc6de5cd0ba6e899c652d1a23d6230d09d39717b57c79f380a55665ec"
+      "bytes": 603,
+      "sha256": "5e8a39471b6fabaea068267730a1a6d755e8006cef9fe9bdf1295de24b49a5b3"
     },
     {
       "path": "src/core/public-profile.js",
-      "bytes": 701,
-      "sha256": "43c60c37e6e178d5701c2466540b3dfa0cccb0af7bd15ae67b34377a5a1b7f11"
+      "bytes": 865,
+      "sha256": "d1ee443c0165ef0e187654f66901242741af515e35c70fa280efb54a8cb82273"
     },
     {
       "path": "src/core/rea-analysis.js",
@@ -2314,8 +2314,8 @@
     },
     {
       "path": "src/core/skills.js",
-      "bytes": 14152,
-      "sha256": "c6f255fab9a611fc0e4144670d9370d051be5f0645f58e6a7e0c8828915215a6"
+      "bytes": 14673,
+      "sha256": "0970ace9496ca49ee267439d75e6a3e7283cb80835ddc6a6f88eab4a7df936fc"
     },
     {
       "path": "src/core/source-cloud.js",
@@ -2629,8 +2629,8 @@
     },
     {
       "path": "ui/index.html",
-      "bytes": 97138,
-      "sha256": "f77fb4107a9d0d68e4a4875032af935a9d792f4d6c756acdf8cae5300aea571a"
+      "bytes": 98065,
+      "sha256": "bc88b764d42072049504356cdfb45065e549b52406bc1df9d460c694f5288862"
     },
     {
       "path": "ui/knowledge-graph.css",
@@ -2654,8 +2654,8 @@
     },
     {
       "path": "ui/public-lite.js",
-      "bytes": 4514,
-      "sha256": "b9f102581835293439682d771991fa38806639a6df920feb5e83009e1cf824a5"
+      "bytes": 5586,
+      "sha256": "3cb79cf81345a0d3b997d765b9be8ee0434b31e61a4bd59b01a4a9a3f5ad6229"
     },
     {
       "path": "ui/public-tools.css",
@@ -2799,8 +2799,8 @@
     },
     {
       "path": "ui/tabs/mcp.js",
-      "bytes": 13683,
-      "sha256": "0b57bde5f653b16099b7f493388a36c80efe689eb706c87c296c54f884a0b9f6"
+      "bytes": 11081,
+      "sha256": "3a78917f7c917e2689f172933a74e07fbe6a5c72612279a421abfb75521ec5a9"
     },
     {
       "path": "ui/tabs/media.js",
@@ -2849,13 +2849,13 @@
     },
     {
       "path": "ui/tabs/settings.js",
-      "bytes": 7860,
-      "sha256": "335dd212c359a554d515d46d51af80b8bbf532e42bf424e54e2527a9fc2f348e"
+      "bytes": 7831,
+      "sha256": "aba29148e253741e42cef6e49b131eacbeac2f833b7cf3d9e9cad0ce7045faac"
     },
     {
       "path": "ui/tabs/skills.js",
-      "bytes": 7167,
-      "sha256": "8d931473556f8a76236f5c7a18b3be45bea01b2a5ed3dddcb0fab29f25a05e1d"
+      "bytes": 7219,
+      "sha256": "676c707bb2de63c0ecf3a64242f22d2bdefc2b784d5f606b7c06d0e478980144"
     },
     {
       "path": "ui/tabs/source-analysis.js",
@@ -2939,6 +2939,6 @@
     }
   ],
   "fileCount": 587,
-  "bytes": 7008956,
+  "bytes": 7014845,
   "scope": "Public application source and vendor license/provenance files. Dependency installs, executable build inputs, user profiles and private operational documents are excluded. Pattern scanning supplements reviewed source boundaries; it is not proof of absence of every secret."
 }

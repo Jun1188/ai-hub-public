@@ -16,6 +16,23 @@ for (const id of ['lm-status','hub-status','dash-downstream','auto-enabled','upd
 document.getElementById('vault-secret')?.closest('details')?.setAttribute('hidden','');
 for (const id of ['set-repo-update','share-dir']) document.getElementById(id)?.closest('.card')?.setAttribute('hidden','');
 
+for (const id of ['mcp-targets','mcp-agy-status','conn-targets']) document.getElementById(id).closest('.card').hidden=true;
+for (const id of ['set-lite','set-autostart','set-lan','set-update-check']) document.getElementById(id).closest('label').hidden=true;
+for (const id of ['ds-autofill','si-install','set-lite-hint','set-lite-box']) document.getElementById(id).hidden=true;
+document.getElementById('set-auth').disabled=true;
+const links=document.getElementById('mcp-urls');
+for (let next=links.nextElementSibling; next; next=next.nextElementSibling) next.hidden=true;
+const library=document.createElement('button');
+library.textContent='내 PC의 Markdown 스킬 가져오기';
+library.onclick=async()=>{
+  try {
+    const items=await call(window.hub.importLocalSkill);
+    if (!items) return;
+    document.getElementById('skill-result').textContent=items.map(item=>item.ok?item.skill+' 등록 완료':item.error).join('\n');
+    await refreshInstalled();
+  } catch(error){toast(error.message,true);}
+};
+document.getElementById('dropzone').before(library);
 const statusCard = document.createElement('div');
 statusCard.className = 'card';
 const heading = document.createElement('h2');
@@ -76,7 +93,7 @@ connectionApply.addEventListener('click',async()=>{
   try {
     await call(window.hub.configUpdate,{hub:{enabled:connectionToggle.checked,requireAuth:true,lanAccess:false}});
     const result = await call(window.hub.hubRestart);
-    connectionState.textContent = result.running ? '로컬 MCP 서버를 켰습니다. 연결 주소와 인증 정보는 이 앱의 허브 설정에서 확인하세요.' : '로컬 MCP 서버를 껐습니다.';
+    connectionState.textContent = result.running ? '로컬 MCP 서버를 켰습니다. 연결 주소와 인증 정보는 에이전트 작업실의 MCP 연결에서 확인하세요.' : '로컬 MCP 서버를 껐습니다.';
     await publicDashboard();
   } catch(error) { connectionState.textContent = '적용하지 못했습니다: ' + error.message; }
   finally { connectionApply.disabled = false; }

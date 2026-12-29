@@ -449,6 +449,14 @@ function quarantine(file) {
   }
 }
 
+function enforcePublicDefaults(effective) {
+  if (require('./public-profile').enabled) {
+    Object.assign(effective.hub, {lanAccess:false, requireAuth:true, autoStart:false, profile:'lite'});
+    effective.share.enabled = false;
+    effective.update.autoCheck = false;
+  }
+}
+
 function load() {
   if (cache) return cache;
 
@@ -528,6 +536,7 @@ function load() {
 
   delete effective._updatedAt;
   deviceBaselines.set(effective, splitLocal(effective).local);
+  enforcePublicDefaults(effective);
   cache = effective;
   return cache;
 }
@@ -604,6 +613,7 @@ function save(cfg, explicit, expected, mode) {
   deviceBaselines.set(cfg, local);
   deviceBaselines.set(effective, splitLocal(effective).local);
   delete effective._updatedAt;
+  enforcePublicDefaults(effective);
   cache = effective;
   return cache;
 }

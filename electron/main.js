@@ -317,7 +317,14 @@ handle('status', async () => {
   };
 });
 
-handle('config:get', () => config.load());
+function settingsView(cfg) {
+  const {enabled, httpPort, requireAuth, closeToTray, profile, autoStart, lanAccess} = cfg.hub;
+  const {defaultModel, userGlobalPrompt, modelTiers} = cfg.delegation;
+  return {hub:{enabled,httpPort,requireAuth,closeToTray,profile,autoStart,lanAccess},
+    delegation:{defaultModel,userGlobalPrompt,modelTiers}, lmstudio:{baseUrl:cfg.lmstudio.baseUrl},
+    ui:{devMode:cfg.ui?.devMode},share:{enabled:false},update:{autoCheck:false}};
+}
+handle('config:get', () => settingsView(config.load()));
 handle('config:update', async (partial) => {
   const allowed = {};
   if (partial.lmstudio) allowed.lmstudio = { baseUrl: String(partial.lmstudio.baseUrl || 'http://127.0.0.1:1234') };
@@ -359,9 +366,12 @@ handle('config:update', async (partial) => {
       allowed.share.intervalMin = Math.max(1, Math.min(240, Number(partial.share.intervalMin)));
     }
   }
+  if (allowed.hub) Object.assign(allowed.hub,{requireAuth:true,lanAccess:false,autoStart:false,profile:'lite'});
+  delete allowed.share;
+  delete allowed.update;
   const updated = await config.updateWithRetry(allowed);
   applyAutoStart();
-  return updated;
+  return settingsView(updated);
 });
 
 handle('history:list', (limit) => stats.history(Number(limit) || 100));
@@ -484,6 +494,17 @@ handle('update:syncStatus', () => {
 handle('update:sync', () => manualController().begin());
 
 // Every URL another AI can use to reach this hub (localhost + LAN addresses).
+handle('publicTools:copyAuth', async () => {
+  const cfg=config.load();
+  if (!cfg.hub.enabled || !cfg.hub.authToken) throw Error('먼저 설정에서 로컬 서버를 켜세요.');
+  const {dialog,clipboard}=require('electron');
+  const choice=await dialog.showMessageBox(mainWindow,{type:'question',buttons:['취소','복사'],defaultId:0,cancelId:0,
+    message:'MCP 인증 헤더를 시스템 클립보드에 복사할까요?',detail:'다른 앱과 클립보드 기록에 보일 수 있습니다. 신뢰하는 클라이언트에만 붙여 넣으세요.'});
+  if(choice.response!==1) return false;
+  require('./ipc/device-key-delivery').assertFrame();
+  clipboard.writeText('Authorization: Bearer '+cfg.hub.authToken);
+  return true;
+});
 handle('net:urls', () => {
   const cfg = config.load();
   const port = cfg.hub.httpPort;
@@ -496,7 +517,7 @@ handle('net:urls', () => {
       }
     }
   }
-  return { urls, lanAccess: Boolean(cfg.hub.lanAccess), requireAuth: cfg.hub.requireAuth || cfg.hub.lanAccess, token: cfg.hub.authToken };
+  return { urls, lanAccess: Boolean(cfg.hub.lanAccess), requireAuth: cfg.hub.requireAuth || cfg.hub.lanAccess };
 });
 
 handle('hub:restart', async () => {

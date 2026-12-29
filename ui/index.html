@@ -86,7 +86,18 @@
     <section id="tab-dashboard" class="tab active">
       <div id="lite-home">
         <small>AI HUB LITE　/　FREE</small>
-        <h1>게임과 콘텐츠 분석</h1>
+        <h1>AI 작업과 프로젝트 분석</h1>
+        <div class="lite-actions lite-primary">
+          <button data-go="aider"><small>AI WORKSPACE</small><strong>에이전트 작업실</strong><span>Aider로 코드 작업 · 로컬 모델과 MCP 관리</span></button>
+          <button data-go="creation"><small>STUDIO</small><strong>리소스 제작실</strong><span>웹 페이지와 게임 리소스 편집</span></button>
+          <button data-go="pipelines"><small>PIPELINES</small><strong>파이프라인</strong><span>프로젝트 작업 단계 구성과 실행 기록</span></button>
+        </div>
+        <div class="lite-links">
+          <button data-go="orchestration">HerdR</button><button data-go="projects">게임 프로젝트</button>
+          <button data-go="skills">스킬 관리</button><button data-go="selfimprove">자가개선</button>
+          <button data-go="history">이력</button><button data-go="source">엔진 소스 분석</button>
+        </div>
+        <h2>게임과 콘텐츠 분석</h2>
         <p>내 파일을 이 기기에서 분석합니다. 저장하는 요약에는 파일명과 경로가 포함되지 않습니다.</p>
         <div class="lite-actions lite-primary">
           <button aria-controls="lite-game" aria-expanded="false"><small>01　PERFORMANCE</small><strong>게임 프레임 분석</strong><span>PresentMon CSV에서 느린 구간과 목표 FPS 초과 시간 확인</span></button>
@@ -485,7 +496,7 @@
         </div>
         <div class="card">
           <h2>허브 접속 URL (다른 AI에 등록)</h2>
-          <p class="hint">아래 URL을 다른 AI 도구의 MCP 서버 설정에 붙여넣으면 이 허브의 모든 툴을 쓸 수 있습니다. 다른 컴퓨터에서 등록하려면 설정에서 'LAN에 허브 공개'를 켜세요.</p>
+          <p class="hint">신뢰하는 MCP 클라이언트에 URL과 인증 헤더를 등록하세요. 이 PC에서만 사용할 수 있습니다.</p>
           <div id="mcp-urls"></div>
           <h2 style="margin-top:16px">제3 툴 연결용 스니펫</h2>
           <p class="hint">다른 MCP 클라이언트(제3의 툴)에서 이 허브에 연결할 때 사용하는 설정입니다.</p>
@@ -511,16 +522,16 @@
             <div class="hint">GitHub URL, owner/repo 또는 npx skills add 입력도 지원합니다.</div>
           </div>
           <label for="skill-source">스킬 경로 또는 설치 프롬프트</label>
-          <p class="hint" id="skill-selected">그래프에서 스킬을 선택하거나 새 소스를 저장소에 추가하세요.</p>
+          <p class="hint" id="skill-selected">단일 Markdown 파일은 보관함에 바로 등록할 수 있습니다. 연결한 저장소의 스킬은 그래프에서 선택하세요.</p>
           <label>저장소 분류 <input id="skill-category" value="development" placeholder="development" /></label>
           <div class="row"><button id="skill-add-repository" class="small">변경 미리보기</button><button id="skill-update-repository" class="small">GitHub에서 저장소 갱신</button></div>
           <input id="skill-source" placeholder="C:\path\to\skill  또는  https://github.com/owner/repo" />
           <div class="row">
             <button id="skill-browse">파일/폴더 선택...</button>
           </div>
-          <h3>설치 대상 AI</h3>
+          <h3>등록 위치</h3>
           <div id="skill-targets" class="checklist"></div>
-          <button id="skill-install" class="primary">저장소 스킬을 선택한 AI에 등록</button>
+          <button id="skill-install" class="primary">보관함에 등록</button>
           <pre id="skill-result" class="output small"></pre>
         </div>
         <div class="card">
